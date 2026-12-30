@@ -146,11 +146,14 @@ class ProductionConfig(BaseConfig):
         if not os.getenv("DATABASE_URL"):
             problems.append("DATABASE_URL must point at the production PostgreSQL database")
         if not cls.PUBLIC_URL.startswith("https://"):
-            problems.append("PUBLIC_URL must be the public https:// address of the store")
+            seen = f"it is currently {cls.PUBLIC_URL!r}" if cls.PUBLIC_URL else "it is currently empty or not set"
+            problems.append(f"PUBLIC_URL must be the public https:// address of the store ({seen})")
         if not cls.RATELIMIT_ENABLED:
             problems.append("RATELIMIT_ENABLED=false is not allowed in production")
         if cls.PAYMENT_PROVIDER == "mock":
-            problems.append("PAYMENT_PROVIDER=mock is not allowed in production; set PAYSTACK_SECRET_KEY")
+            why = ("PAYMENT_PROVIDER is set to 'mock'; delete that variable" if os.getenv("PAYMENT_PROVIDER")
+                   else "PAYSTACK_SECRET_KEY is empty or not set for this environment")
+            problems.append(f"The sandbox payment gateway is not allowed in production: {why}")
         if cls.PAYMENT_PROVIDER == "paystack" and not cls.PAYSTACK_SECRET_KEY:
             problems.append("PAYSTACK_SECRET_KEY is required when PAYMENT_PROVIDER=paystack")
         if cls.STORAGE_DRIVER == "cloudinary" and not cls.CLOUDINARY_URL:
