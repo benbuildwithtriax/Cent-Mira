@@ -20,14 +20,17 @@ def create_app(config_name=None, overrides=None):
     app = Flask(__name__, static_folder=None, instance_relative_config=True)
     app.config.from_object(config)
     app.config.update(overrides or {})
-    os.makedirs(app.instance_path, exist_ok=True)
+    try:
+        os.makedirs(app.instance_path, exist_ok=True)
+    except OSError:
+        pass  # read-only filesystem (serverless hosts); nothing there is needed with PostgreSQL
 
     logging.basicConfig(
         level=getattr(logging, app.config["LOG_LEVEL"].upper(), logging.INFO),
         format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
     )
     if app.config["TRUST_PROXY"]:
-        # One reverse proxy (Render/Railway/nginx) sets X-Forwarded-*.
+        # One reverse proxy (Vercel/Render/Railway/nginx) sets X-Forwarded-*.
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     db.init_app(app)

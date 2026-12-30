@@ -40,12 +40,22 @@ def _database_url():
     return url
 
 
+def _engine_options():
+    if os.getenv("VERCEL") and _database_url().startswith("postgresql"):
+        # Serverless instances come and go, so a long-lived pool only leaks connections.
+        # Prepared statements are off because hosted poolers (PgBouncer) do not support them.
+        from sqlalchemy.pool import NullPool
+
+        return {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
+    return {"pool_pre_ping": True}
+
+
 class BaseConfig:
     ENV_NAME = "development"
     SECRET_KEY = os.getenv("SECRET_KEY", DEV_SECRET)
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    SQLALCHEMY_ENGINE_OPTIONS = _engine_options()
     MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # uploads are capped at 8 MB
     JSON_SORT_KEYS = False
 

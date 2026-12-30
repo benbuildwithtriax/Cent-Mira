@@ -1,6 +1,6 @@
 # Deploying Cent Mira
 
-Cent Mira deploys as **one web service plus one PostgreSQL database**. The service is a Docker image that contains the Flask API and the built storefront, so there is a single origin, a single TLS certificate and no cross-origin configuration.
+Cent Mira deploys as **one web service plus one PostgreSQL database**. The Flask app serves both the API and the built storefront, so there is a single origin, a single TLS certificate and no cross-origin configuration. It can run on Vercel (Option A) or as a Docker image on Render or any container host (Options B and C).
 
 > **Status.** Nothing has been deployed yet, and the Docker image has not been built on the development machine (its Docker engine was not running). The application itself was tested against PostgreSQL 17 locally. The steps below are the prepared path; the first deploy is where they get proven.
 
@@ -14,7 +14,55 @@ Cent Mira deploys as **one web service plus one PostgreSQL database**. The servi
 | SMTP credentials | Order and password-reset emails | Any provider (Brevo, Mailgun, Postmark, Zoho…) |
 | A domain (optional) | Your own address | Your registrar |
 
-## Option A: Render Blueprint (recommended)
+## Option A: Vercel
+
+Vercel runs the Flask app as a single function (entry point [`wsgi.py`](../wsgi.py)) and has no database or disk of its own, so three outside services stand in for what a server would provide.
+
+> **Status.** The Vercel build script was run on the development machine, and the app was booted in production mode with Vercel's environment flags against PostgreSQL 17. No deployment to Vercel has been made; the first deploy is where the platform side gets proven.
+
+| You need | Why | Example |
+| --- | --- | --- |
+| PostgreSQL | Vercel has no database | Neon (Vercel → Storage → Create Database), Supabase |
+| Cloudinary account | Vercel's filesystem is read-only, so admin image uploads cannot be kept on disk | cloudinary.com |
+| Redis (recommended) | Rate limits kept in memory reset whenever Vercel starts a new instance | Upstash (Vercel → Storage) |
+
+1. In Vercel: **Add New → Project**, import the repository. Leave the framework, root directory, build and install settings as detected; [`vercel.json`](../vercel.json) supplies the build command.
+2. Before the first deploy, add these under **Settings → Environment Variables** (Production):
+
+   | Variable | Value |
+   | --- | --- |
+   | `APP_ENV` | `production` |
+   | `SECRET_KEY` | random, 32+ characters |
+   | `JWT_SECRET_KEY` | a different random value, 32+ characters |
+   | `DATABASE_URL` | the PostgreSQL URL; use the **pooled** connection string if your provider offers one |
+   | `PUBLIC_URL` | `https://<your-project>.vercel.app` or your domain, no trailing slash |
+   | `PAYSTACK_SECRET_KEY` | `sk_test_…` to rehearse, `sk_live_…` to trade |
+   | `STORAGE_DRIVER` | `cloudinary` |
+   | `CLOUDINARY_URL` | `cloudinary://<api_key>:<api_secret>@<cloud_name>` |
+   | `RATELIMIT_STORAGE_URI` | the Redis URL (`rediss://…`) |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | from your email provider; without them emails are only logged |
+
+   Generate each secret with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. If any required value is missing or weak, the build or the first request fails and the log lists every problem.
+3. Deploy. The build ([`scripts/vercel_build.py`](../scripts/vercel_build.py)) compiles the storefront, copies its static files to Vercel's CDN, and on production deployments runs the database migrations. Preview deployments never touch the database schema.
+4. Create your administrator. Vercel has no shell, so run this on your own machine with `DATABASE_URL` set to the production database:
+
+   ```sh
+   # PowerShell:  $env:DATABASE_URL = "postgresql://…"
+   # bash:        export DATABASE_URL="postgresql://…"
+   flask --app wsgi create-admin
+   ```
+
+   If the build log says migrations were skipped, run `flask --app wsgi db upgrade` the same way first.
+5. Sign in at `https://<your-address>/login`, open `/admin`, then follow **Connect Paystack** below.
+
+Vercel-specific limits:
+
+- **Uploads over about 4.5 MB are rejected by Vercel** before they reach the app. Resize large product photos first.
+- **`PUBLIC_URL` must match the address customers use.** Change it and redeploy when you add a custom domain, or payment callbacks and email links will point at the old address.
+- **Preview deployments use the same variables only if you tick "Preview"** when adding them. Give previews their own database, never the production one.
+- With `STORAGE_DRIVER=local` the store still runs, but uploading an image in the admin fails.
+
+## Option B: Render Blueprint
 
 1. Push the repository to GitHub.
 2. In Render: **New → Blueprint**, choose the repository. Render reads [`render.yaml`](../render.yaml) and proposes a web service `cent-mira`, a 1 GB disk for uploaded images, and a PostgreSQL database `cent-mira-db`.
@@ -55,7 +103,7 @@ Unpaid orders release their stock automatically the next time anyone uses checko
 flask --app wsgi expire-orders
 ```
 
-## Option B: any Docker host (Railway, Fly.io, a VPS)
+## Option C: any Docker host (Railway, Fly.io, a VPS)
 
 ```sh
 docker build -t cent-mira .
@@ -77,7 +125,7 @@ Provide a PostgreSQL database and the variables below. The container listens on 
 | `UPLOAD_DIR` | with `local` | A directory on a persistent disk. |
 | `CLOUDINARY_URL` | with `cloudinary` | `cloudinary://key:secret@cloud`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_TLS`, `MAIL_FROM` | recommended | Without them, emails are only logged. |
-| `RATELIMIT_STORAGE_URI` | recommended | A Redis URL, so rate limits are shared between workers. In-memory limits are per worker. |
+| `RATELIMIT_STORAGE_URI` | recommended | A Redis URL, so rate limits are shared between workers. In-memory limits are per worker (per instance on Vercel). |
 | `WEB_CONCURRENCY`, `GUNICORN_THREADS` | no | Default 2 workers × 4 threads. |
 | `CORS_ORIGINS` | no | Leave empty; the storefront is same-origin. |
 
@@ -87,7 +135,7 @@ The application **refuses to start** in production if a secret is missing or sho
 
 These could not be verified without a hosting account, so check them deliberately:
 
-1. **Image build.** The Dockerfile has not been built yet. If the build fails, the log will point at the step.
+1. **Build.** Neither the Vercel deployment nor the Docker image build has been run on the real platform yet. If the build fails, the log will point at the step.
 2. **Upload permissions.** The container runs as an unprivileged user (uid 10001). If uploading a product image fails with a storage error, the mounted disk is not writable by that user: either switch to `STORAGE_DRIVER=cloudinary`, or remove the `USER centmira` line from the Dockerfile.
 3. **Cloudinary.** The Cloudinary driver is implemented against Cloudinary's documented upload API but has not been exercised with a real account.
 4. **Email.** SMTP sending has not been exercised with a real provider. Place an order and request a password reset to confirm both arrive.

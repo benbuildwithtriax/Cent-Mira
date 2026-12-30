@@ -4,11 +4,11 @@ A full-stack fashion store: an editorial storefront, a customer account area, ch
 
 - **Backend:** Python 3.13, Flask, SQLAlchemy, PostgreSQL in production (SQLite for local development)
 - **Frontend:** React 19, TypeScript, Vite; hand-written CSS design system, no UI framework
-- **Deployment:** one Docker image that serves both the API and the built storefront
+- **Deployment:** Vercel (`vercel.json`), or one Docker image that serves both the API and the built storefront
 
 | Document | What it covers |
 | --- | --- |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Going live on Render (or any Docker host), Paystack set-up, operations |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Going live on Vercel, Render or any Docker host; Paystack set-up; operations |
 | [docs/API.md](docs/API.md) | Every endpoint, request rules, order and payment states |
 | [docs/IMAGES.md](docs/IMAGES.md) | Where the photography comes from, licence and credits |
 | [.env.example](.env.example) | Every environment variable, with explanations |

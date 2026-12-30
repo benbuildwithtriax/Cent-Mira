@@ -24,6 +24,8 @@ instance/
 # Frontend
 node_modules/
 frontend/dist/
+/public/
+.vercel/
 frontend/test-results/
 frontend/playwright-report/
 frontend/.vite/

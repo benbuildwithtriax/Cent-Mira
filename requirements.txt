@@ -9,3 +9,5 @@ requests>=2.31,<3
 Pillow>=10.0
 psycopg[binary]>=3.1,<4
 gunicorn>=21.2; sys_platform != "win32"
+# Shared rate-limit storage (RATELIMIT_STORAGE_URI=redis://... or rediss://...)
+redis>=5,<7
