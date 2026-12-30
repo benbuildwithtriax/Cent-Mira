@@ -1,493 +1,129 @@
-# Cent Mira Backend
+# Cent Mira
 
-Cent Mira Backend is a learning-focused Flask API for an ecommerce project.
+A full-stack fashion store: an editorial storefront, a customer account area, checkout with Paystack, and an admin dashboard for running the business. Prices are in Nigerian naira.
 
-The goal of this project is not to rush straight into launching a finished store. The goal is to learn backend development by building the project layer by layer: app setup, database models, authentication, products, carts, orders, and eventually tests and production-ready improvements.
+- **Backend:** Python 3.13, Flask, SQLAlchemy, PostgreSQL in production (SQLite for local development)
+- **Frontend:** React 19, TypeScript, Vite; hand-written CSS design system, no UI framework
+- **Deployment:** one Docker image that serves both the API and the built storefront
 
-At this stage, the backend can:
+| Document | What it covers |
+| --- | --- |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Going live on Render (or any Docker host), Paystack set-up, operations |
+| [docs/API.md](docs/API.md) | Every endpoint, request rules, order and payment states |
+| [docs/IMAGES.md](docs/IMAGES.md) | Where the photography comes from, licence and credits |
+| [.env.example](.env.example) | Every environment variable, with explanations |
 
-- start a Flask server
-- connect to a SQLite database with SQLAlchemy
-- create database tables from models
-- register users
-- log users in
-- generate JWT access tokens
-- protect routes with JWT authentication
-- create, read, update, and delete products
+## Run it locally
 
-## Tech Stack
+You need Python 3.11+ and Node.js 20+.
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- Flask-JWT-Extended
-- Flask-Cors
-- SQLite for local development
+```sh
+# 1. Backend
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+copy .env.example .env            # macOS/Linux: cp .env.example .env   (defaults work as they are)
 
-## Project Structure
+flask --app wsgi db upgrade       # create the database (SQLite file in instance/)
+flask --app wsgi seed             # load the demo catalogue, customers and order history
+python run.py                     # API on http://127.0.0.1:5000
 
-```txt
-cent_mira_backend/
-  README.md
-  requirements.txt
-  run.py
-  app/
-    __init__.py
-    config.py
-    extensions.py
-    models/
-      __init__.py
-      user.py
-      product.py
-      cart.py
-      order.py
-      order_item.py
-    blueprints/
-      auth/
-        __init__.py
-        routes.py
-      products/
-        __init__.py
-        routes.py
-      carts/
-        __init__.py
-        routes.py
-      orders/
-        __init__.py
-        routes.py
+# 2. Frontend (second terminal)
+cd frontend
+npm install
+npm run dev                       # storefront on http://localhost:5173
 ```
 
-Some files are intentionally still empty because we are building the backend one milestone at a time.
+Open <http://localhost:5173>. The seed command prints two demo sign-ins:
 
-## Important Concepts Learned So Far
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@centmira.test` | `CentMira-Admin-2026` |
+| Customer | `ada@example.com` | `Shopper-2026` |
 
-### App Factory
+These are development defaults. Override them with `SEED_ADMIN_PASSWORD` and `SEED_CUSTOMER_PASSWORD`; seeding a production database is refused unless you do. The admin lives at <http://localhost:5173/admin>.
 
-The Flask app is created inside `create_app()` in `app/__init__.py`.
+If port 5000 is already in use, start the API with `PORT=5050 python run.py` and the frontend with `VITE_API_TARGET=http://127.0.0.1:5050 npm run dev` (PowerShell: `$env:PORT=5050; python run.py`).
 
-This pattern keeps setup organized as the project grows. Instead of creating everything directly in `run.py`, the project creates the app in one place, loads config, initializes extensions, and registers blueprints.
+### Payments in development
 
-### Extensions
+With no `PAYSTACK_SECRET_KEY`, checkout uses a built-in **sandbox gateway**: you are sent to a clearly labelled test page where you choose "approve" or "decline", and the order is then verified through the same server-side path a real payment takes. To rehearse against Paystack itself, put a `sk_test_…` key in `.env`. The sandbox gateway cannot be enabled in production.
 
-The shared Flask extensions live in `app/extensions.py`.
+### Email in development
 
-```python
-db = SQLAlchemy()
-jwt = JWTManager()
-cors = CORS()
+Without SMTP settings, emails (order confirmation, password reset links) are printed in the API's terminal instead of being sent.
+
+## Database
+
+- **Local:** SQLite at `instance/cent_mira.db`, created by `flask --app wsgi db upgrade`.
+- **Production:** PostgreSQL. Set `DATABASE_URL`; the container applies migrations on every start.
+- **Local PostgreSQL (optional):** create a database and set `DATABASE_URL=postgresql://user:password@localhost:5432/centmira` in `.env`, then run the same two commands.
+- **Changing the schema:** edit the models, run `flask --app wsgi db migrate -m "what changed"`, read the generated file in `migrations/versions/`, and commit it.
+- **Starting over locally:** `flask --app wsgi seed --reset` replaces the demo data.
+
+Money is stored as whole kobo (integers), never as floating-point numbers.
+
+## Tests
+
+```sh
+# Backend: API, checkout, payments, inventory, admin, security
+pytest
+
+# The same suite against PostgreSQL
+set TEST_DATABASE_URL=postgresql://user:password@localhost:5432/centmira_test   # PowerShell: $env:TEST_DATABASE_URL="..."
+pytest
+
+# Frontend unit tests
+cd frontend
+npm test
+
+# Browser tests: the full customer and admin journey against the real stack
+npm run build
+npm run test:e2e
 ```
 
-They are created once, then connected to the Flask app inside `create_app()`.
+The browser tests start their own server (`tests/e2e_server.py`) on port 5099 with a fresh demo database and the sandbox payment gateway, and drive the Chrome installed on your machine. Use `npx playwright install chromium` and `E2E_CHANNEL=` (empty) to run them with Playwright's own browser instead.
 
-This keeps imports cleaner and helps avoid circular import problems.
+## How it is put together
 
-### Config
-
-The app settings live in `app/config.py`.
-
-The current config includes:
-
-- `SECRET_KEY`
-- `SQLALCHEMY_DATABASE_URI`
-- `SQLALCHEMY_TRACK_MODIFICATIONS`
-- `JWT_SECRET_KEY`
-
-For now, the project uses development fallback values. Later, real secrets should come from environment variables.
-
-### Models
-
-Models describe database tables using Python classes.
-
-So far, the project has:
-
-- `User`
-- `Product`
-
-Each model inherits from `db.Model`, which tells SQLAlchemy that the class should map to a database table.
-
-### Blueprints
-
-Blueprints group related routes together.
-
-So far, the project has active blueprints for:
-
-- authentication routes under `/auth`
-- product routes under `/products`
-
-The cart and order blueprints exist in the folder structure, but we have not built them yet.
-
-## Setup
-
-From the project root, install dependencies:
-
-```powershell
-pip install -r requirements.txt
+```
+app/
+  __init__.py        application factory, security headers, session handling
+  config.py          environment-driven settings; production refuses weak configuration
+  models/            users, products and variants, bags, orders, payments, coupons, inventory ledger
+  services/          business rules: pricing, bag, orders, inventory, payments, email, image storage
+  blueprints/        HTTP routes: auth, products, carts, orders, payments, account, content, admin, web
+  seed/              demo catalogue, bundled photography
+  cli.py             create-admin, seed, expire-orders
+migrations/          Alembic migrations
+tests/               backend tests, browser-test server
+frontend/
+  src/styles/        design tokens and component styles
+  src/components/    shared interface pieces, header, footer, bag drawer
+  src/pages/         storefront, checkout and account pages
+  src/admin/         admin dashboard
+  e2e/               browser tests
 ```
 
-If the `flask` command is not recognized on Windows, use:
+**Routes stay thin; services hold the rules.** A route validates input and calls a service. Pricing, stock and order transitions each live in one place, so the storefront and the admin cannot disagree.
 
-```powershell
-python -m flask
-```
+**One origin.** In production Flask serves the built storefront and the API from the same address. Sessions are httpOnly cookies, so no token is ever readable by page scripts, and no cross-origin access needs to be opened. For each page URL the server fills in the title, description, canonical link, Open Graph tags and structured data before sending the page, and it serves `/sitemap.xml` and `/robots.txt`.
 
-instead of:
+**Stock is counted per variant** (a size and colour of a product) as *on hand* and *reserved*. Checkout reserves; a verified payment turns the reservation into a sale; cancelling, expiring or refunding gives the stock back. Each of these is a single guarded database update, so two shoppers cannot buy the last item, and each writes a line to an inventory ledger the admin can read.
 
-```powershell
-flask
-```
+**A payment counts only when the gateway says so.** The server asks Paystack for the outcome (on the shopper's return, and again by webhook), checks the amount and currency against the order, and applies the result once. Nothing the browser reports is trusted.
 
-## Running The Server
+## Security summary
 
-Start the backend with:
+- Passwords hashed with a slow, salted algorithm; sessions in httpOnly, SameSite cookies with CSRF tokens on every write
+- Changing or resetting a password signs out every other session; signing out revokes the token
+- The admin role is read from the database on each request and can never be set through the API by a customer
+- Server-side validation on every input; parameterised queries throughout; output escaped by React
+- Rate limits on sign-in, registration, password reset, checkout and payment verification
+- Uploads are decoded and re-encoded as images, size-limited, and given generated file names
+- Content-Security-Policy, HSTS (production), no-sniff, frame and referrer headers on every response
+- Secrets come only from environment variables; production will not start with missing or weak ones
 
-```powershell
-python run.py
-```
+## Licence and credits
 
-The server should run at:
-
-```txt
-http://127.0.0.1:5000
-```
-
-Keep this terminal open while testing API requests from another terminal.
-
-## Creating Database Tables
-
-Whenever a new model is added, run:
-
-```powershell
-python -m flask --app run.py create-db
-```
-
-This runs `db.create_all()` and creates any missing tables.
-
-For this learning stage, `create-db` is enough. Later, when the database schema starts changing often, the project should move to migrations with Flask-Migrate or Alembic.
-
-## Current API Routes
-
-### Health Check
-
-```txt
-GET /health
-```
-
-Checks that the backend is running.
-
-Example:
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5000/health -Method GET
-```
-
-Expected response:
-
-```json
-{
-  "service": "cent-mira-api",
-  "status": "ok"
-}
-```
-
-## Authentication
-
-Authentication routes live under:
-
-```txt
-/auth
-```
-
-### Register
-
-```txt
-POST /auth/register
-```
-
-Creates a new user account.
-
-Example:
-
-```powershell
-Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/auth/register `
-  -Method POST `
-  -ContentType "application/json" `
-  -Body '{"name":"Test User","email":"test@example.com","password":"password123"}'
-```
-
-What this route does:
-
-- reads JSON from the request body
-- checks that name, email, and password were provided
-- normalizes the email
-- checks if the email is already registered
-- hashes the password
-- saves the user to the database
-- returns the new user without exposing the password hash
-
-### Login
-
-```txt
-POST /auth/login
-```
-
-Logs a user in and returns a JWT access token.
-
-Example:
-
-```powershell
-$login = Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/auth/login `
-  -Method POST `
-  -ContentType "application/json" `
-  -Body '{"email":"test@example.com","password":"password123"}'
-```
-
-To view the token:
-
-```powershell
-$login.access_token
-```
-
-The token is proof that the user is logged in. It is sent with protected requests using the `Authorization` header.
-
-### Current User
-
-```txt
-GET /auth/me
-```
-
-Returns the logged-in user's information.
-
-This route is protected with `@jwt_required()`, so it needs a valid token.
-
-Example:
-
-```powershell
-Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/auth/me `
-  -Method GET `
-  -Headers @{ Authorization = "Bearer $($login.access_token)" }
-```
-
-Important note: do not manually paste a shortened token with `...`. A real JWT must be copied completely.
-
-## Products
-
-Product routes live under:
-
-```txt
-/products
-```
-
-The product API currently supports full basic CRUD:
-
-- create product
-- list products
-- get one product
-- update product
-- delete product
-
-For now, product creation, update, and deletion are open so we can focus on learning CRUD. Later, these should be protected and limited to admin users.
-
-### Product Fields
-
-The `Product` model currently has:
-
-- `id`
-- `name`
-- `description`
-- `price`
-- `stock`
-- `image_url`
-- `created_at`
-
-Current note about money: `price` uses `Float` for learning simplicity. Later, it is better to store money as an integer amount, such as kobo or cents, to avoid floating-point issues.
-
-### Create Product
-
-```txt
-POST /products
-```
-
-Example:
-
-```powershell
-Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/products `
-  -Method POST `
-  -ContentType "application/json" `
-  -Body '{"name":"Classic T-Shirt","description":"Soft cotton Cent Mira tee","price":12000,"stock":25,"image_url":"https://example.com/tshirt.jpg"}'
-```
-
-What this route does:
-
-- reads product data from JSON
-- requires `name` and `price`
-- rejects negative price values
-- rejects negative stock values
-- saves the product to the database
-- returns the created product
-
-### List Products
-
-```txt
-GET /products
-```
-
-Example:
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5000/products -Method GET
-```
-
-This returns all products currently stored in the database.
-
-### Get One Product
-
-```txt
-GET /products/<product_id>
-```
-
-Example:
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5000/products/1 -Method GET
-```
-
-If the product does not exist, Flask returns a 404 response.
-
-### Update Product
-
-```txt
-PUT /products/<product_id>
-```
-
-Example:
-
-```powershell
-Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/products/1 `
-  -Method PUT `
-  -ContentType "application/json" `
-  -Body '{"name":"Premium T-Shirt","price":15000,"stock":18}'
-```
-
-This route supports partial updates. That means the request only needs to include the fields that should change.
-
-For example, this is also valid:
-
-```powershell
-Invoke-RestMethod `
-  -Uri http://127.0.0.1:5000/products/1 `
-  -Method PUT `
-  -ContentType "application/json" `
-  -Body '{"stock":10}'
-```
-
-### Delete Product
-
-```txt
-DELETE /products/<product_id>
-```
-
-Example:
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5000/products/1 -Method DELETE
-```
-
-This removes the product from the database.
-
-## HTTP Status Codes We Have Seen
-
-Some common responses during development:
-
-- `200 OK`: request worked
-- `201 Created`: a new record was created
-- `400 Bad Request`: required data is missing or invalid
-- `401 Unauthorized`: token is missing or invalid
-- `404 Not Found`: requested record does not exist
-- `405 Method Not Allowed`: route exists, but the wrong HTTP method was used
-- `409 Conflict`: user email already exists
-
-Example: visiting `/auth/login` in the browser sends a `GET` request, but login expects `POST`, so Flask returns `405 Method Not Allowed`.
-
-## Current Learning Milestones Completed
-
-1. Created the Flask app factory.
-2. Added app config.
-3. Added Flask extensions.
-4. Added a health check route.
-5. Added the `User` model.
-6. Added password hashing.
-7. Added database creation with a Flask CLI command.
-8. Added auth blueprint.
-9. Added user registration.
-10. Added login with JWT token creation.
-11. Added protected `/auth/me` route.
-12. Added `Product` model.
-13. Added products blueprint.
-14. Added product creation.
-15. Added product listing.
-16. Added single-product lookup.
-17. Added product update.
-18. Added product deletion.
-
-## Next Planned Milestone
-
-The next major feature is the shopping cart.
-
-Planned routes:
-
-```txt
-GET    /cart
-POST   /cart/items
-PUT    /cart/items/<item_id>
-DELETE /cart/items/<item_id>
-```
-
-The cart will introduce relationships between:
-
-- users
-- products
-- cart items
-
-Unlike products, cart routes should be protected because each user should only see and modify their own cart.
-
-## Future Improvements
-
-These are intentionally saved for later learning milestones:
-
-- admin-only product management
-- cart item model and routes
-- order and checkout flow
-- better request validation
-- consistent error response helpers
-- database migrations
-- automated tests
-- pagination for product lists
-- search and filtering
-- environment variable setup with `.env`
-- production configuration
-- storing product prices as integer kobo/cents
-
-## Development Notes
-
-Use two terminals while testing:
-
-1. Server terminal:
-
-```powershell
-python run.py
-```
-
-1. Request terminal:
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5000/health -Method GET
-```
-
-The server must be running before `Invoke-RestMethod` can connect to it.
-
-If PowerShell shows `>>`, it means it is waiting for the rest of a multi-line command. Press `Ctrl + C` to cancel and return to the normal prompt.
+Demo photography is from Unsplash under the Unsplash License; see [docs/IMAGES.md](docs/IMAGES.md). Typefaces: Fraunces and Bricolage Grotesque (SIL Open Font License), self-hosted.

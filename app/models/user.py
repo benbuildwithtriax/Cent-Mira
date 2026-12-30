@@ -1,48 +1,104 @@
-from datetime import datetime, timezone
-
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
+from app.utils.common import iso, utcnow
+
+ROLES = ("customer", "admin")
 
 
 class User(db.Model):
-    # This tells SQLAlchemy the database table name.
     __tablename__ = "users"
 
-    # Every user gets a unique ID. primary_key=True makes this the main identifier.
     id = db.Column(db.Integer, primary_key=True)
-
-    # nullable=False means this field is required.
-    # unique=True means two users cannot share the same email.
-    email = db.Column(db.String(120), unique=True, nullable=False)
-
-    # We store the user's display name separately from their email.
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     name = db.Column(db.String(80), nullable=False)
-
-    # Never store raw passwords. This will hold the hashed password instead.
+    phone = db.Column(db.String(20))
     password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="customer", index=True)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    # Bumped on password change/reset so every previously issued token stops working.
+    token_version = db.Column(db.Integer, nullable=False, default=0)
+    preferences = db.Column(db.JSON, nullable=False, default=dict)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    last_login_at = db.Column(db.DateTime)
 
-    # Useful later for showing when an account was created.
-    created_at = db.Column(
-        db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+    addresses = db.relationship(
+        "Address", back_populates="user", cascade="all, delete-orphan", order_by="Address.id"
     )
 
+    __table_args__ = (db.CheckConstraint("role IN ('customer', 'admin')", name="role_valid"),)
+
     def set_password(self, password):
-        # Converts a plain password into a secure hash before saving it.
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        # Compares a login password against the stored hash.
         return check_password_hash(self.password_hash, password)
 
     def to_dict(self):
-        # This controls what user data we send back in API responses.
-        # Notice we do not return password_hash.
         return {
             "id": self.id,
             "email": self.email,
             "name": self.name,
-            "created_at": self.created_at.isoformat(),
+            "phone": self.phone,
+            "role": self.role,
+            "preferences": self.preferences or {},
+            "created_at": iso(self.created_at),
         }
+
+
+class Address(db.Model):
+    __tablename__ = "addresses"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    label = db.Column(db.String(40), nullable=False, default="Home")
+    full_name = db.Column(db.String(80), nullable=False)
+    phone = db.Column(db.String(20), nullable=False)
+    line1 = db.Column(db.String(160), nullable=False)
+    line2 = db.Column(db.String(160))
+    city = db.Column(db.String(80), nullable=False)
+    state = db.Column(db.String(40), nullable=False)
+    country = db.Column(db.String(2), nullable=False, default="NG")
+    is_default = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    user = db.relationship("User", back_populates="addresses")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "label": self.label,
+            "full_name": self.full_name,
+            "phone": self.phone,
+            "line1": self.line1,
+            "line2": self.line2,
+            "city": self.city,
+            "state": self.state,
+            "country": self.country,
+            "is_default": self.is_default,
+        }
+
+
+class PasswordResetToken(db.Model):
+    """Only a SHA-256 hash of the emailed token is stored."""
+
+    __tablename__ = "password_reset_tokens"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = db.Column(db.String(64), unique=True, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    used_at = db.Column(db.DateTime)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    user = db.relationship("User")
+
+
+class RevokedToken(db.Model):
+    """JWT ids revoked at logout. Rows can be pruned once `expires_at` has passed."""
+
+    __tablename__ = "revoked_tokens"
+
+    id = db.Column(db.Integer, primary_key=True)
+    jti = db.Column(db.String(36), unique=True, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)

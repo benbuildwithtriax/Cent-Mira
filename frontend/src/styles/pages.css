@@ -1,0 +1,20 @@
+/* Shared page-level pieces. Feature areas add their own sections below. */
+.notfound {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.notfound__code {
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 30vw, 20rem);
+  font-weight: 340;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  color: var(--forest-800);
+}
+
+.notfound__code em {
+  color: var(--accent);
+}

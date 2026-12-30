@@ -1,24 +1,32 @@
-# Python cache files
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 
 # Virtual environments
 venv/
-.env/
 .venv/
 
-# Environment secrets
+# Environment secrets — only the documented template is tracked
 .env
 .env.*
+!.env.example
 
-# Flask local files
+# Flask local files (SQLite database, uploaded media)
 instance/
 
 # SQLite databases
 *.db
 *.sqlite
 *.sqlite3
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.vite/
 
 # Logs
 *.log

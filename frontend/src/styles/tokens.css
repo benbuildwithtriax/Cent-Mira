@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Cent Mira design tokens
+   Two colour families carry the brand: earthy GREEN and CLAY.
+   Cream is the page, charcoal is the ink. Everything else is derived.
+   ========================================================================== */
+:root {
+  /* --- Green family ------------------------------------------------------ */
+  --forest-950: #111c15;
+  --forest-900: #16241b;
+  --forest-800: #1f3326;
+  --forest-700: #2b4533;
+  --forest-600: #3a5a40;
+  --olive-500: #5f6b3a;
+  --moss-400: #7f8c4e;
+  --sage-300: #a9b595;
+  --sage-200: #c9d2b8;
+  --sage-100: #e1e6d5;
+
+  /* --- Clay family ------------------------------------------------------- */
+  --clay-800: #6f3019;
+  --clay-700: #8a3f25;
+  --clay-600: #a9502f;
+  --clay-500: #c2653d;
+  --clay-400: #d4865f;
+  --clay-300: #e2a888;
+  --clay-200: #eec9b1;
+  --clay-100: #f6e2d3;
+
+  /* --- Supporting neutrals ----------------------------------------------- */
+  --cream-50: #fbf8f1;
+  --cream-100: #f4eee2;
+  --cream-200: #eae1cf;
+  --cream-300: #ddd1ba;
+  --sand-400: #cdb590;
+  --stone-500: #a39a8b;
+  --taupe-600: #776d5f;
+  --taupe-700: #5b5348;
+  --charcoal-800: #2f2d29;
+  --charcoal-900: #1d1c19;
+
+  /* --- Semantic roles ----------------------------------------------------- */
+  --bg: var(--cream-100);
+  --surface: var(--cream-50);
+  --surface-sunk: var(--cream-200);
+  --ink: var(--charcoal-900);
+  --ink-soft: var(--taupe-700);
+  --ink-muted: var(--taupe-600);
+  --line: rgba(29, 28, 25, 0.14);
+  --line-strong: rgba(29, 28, 25, 0.32);
+  --brand: var(--forest-800);
+  --brand-ink: var(--cream-100);
+  --accent: var(--clay-600);
+  --accent-strong: var(--clay-700);
+  --accent-soft: var(--clay-100);
+  --success: var(--forest-600);
+  --success-soft: var(--sage-100);
+  --warning: #9a6a12;
+  --warning-soft: #f3e3bd;
+  --danger: #a3372a;
+  --danger-soft: #f4d9d2;
+  --focus: var(--clay-500);
+
+  /* --- Typography --------------------------------------------------------- */
+  --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Bricolage Grotesque Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --display-s: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  --display-m: clamp(2.1rem, 1.3rem + 3.4vw, 4rem);
+  --display-l: clamp(2.7rem, 1.2rem + 6.4vw, 6.5rem);
+  --display-xl: clamp(3.3rem, 0.6rem + 11.5vw, 11rem);
+
+  --tracking-label: 0.16em;
+  --leading-tight: 0.95;
+  --leading-snug: 1.2;
+  --leading-body: 1.6;
+
+  /* --- Space & shape ------------------------------------------------------ */
+  --gutter: clamp(1rem, 0.4rem + 3vw, 3.5rem);
+  --page-max: 1560px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --section: clamp(3.5rem, 2rem + 7vw, 9rem);
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px 0 0;
+
+  --shadow-sm: 0 1px 2px rgba(22, 36, 27, 0.08);
+  --shadow-md: 0 12px 30px -12px rgba(22, 36, 27, 0.28);
+  --shadow-lg: 0 30px 70px -20px rgba(22, 36, 27, 0.4);
+
+  /* --- Motion ------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 160ms;
+  --dur: 320ms;
+  --dur-slow: 720ms;
+
+  --z-header: 60;
+  --z-overlay: 80;
+  --z-drawer: 90;
+  --z-modal: 100;
+  --z-toast: 120;
+
+  --header-h: 68px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-h: 78px;
+  }
+}
