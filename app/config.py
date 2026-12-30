@@ -170,5 +170,7 @@ CONFIGS = {
 
 
 def get_config(name=None):
-    name = (name or os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or "development").lower()
+    # A deployment on Vercel is public, so it never falls back to the development settings.
+    default = "production" if os.getenv("VERCEL") else "development"
+    name = (name or os.getenv("APP_ENV") or os.getenv("FLASK_ENV") or default).lower()
     return CONFIGS.get(name, DevelopmentConfig)
