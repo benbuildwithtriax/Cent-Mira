@@ -90,10 +90,9 @@ def _catalogue(now):
     db.session.add_all(Coupon(**row) for row in data.COUPONS)
     for key in DEFAULTS:
         set_setting(key, dict(DEFAULTS[key]))
-    set_setting("hero", {**DEFAULTS["hero"], "image_url": image_url("editorial-hero"),
-                         "image_alt": "Model in a clay organza wrap standing in dense green foliage"})
-    set_setting("campaign", {**DEFAULTS["campaign"], "image_url": image_url("editorial-portrait")})
-    set_setting("story", {**DEFAULTS["story"], "image_url": image_url("editorial-story")})
+    # Demo-only store rules, so checkout, free delivery and pay on delivery can all be exercised.
+    set_setting("store", {**DEFAULTS["store"], **data.DEMO_STORE})
+    set_setting("campaign", {**DEFAULTS["campaign"], **data.DEMO_CAMPAIGN})
     db.session.commit()
 
 

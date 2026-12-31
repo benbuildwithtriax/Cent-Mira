@@ -52,6 +52,16 @@ def register_cli(app):
         for line in run_seed(reset=reset, with_orders=not no_orders):
             click.echo(line)
 
+    @app.cli.command("load-brand")
+    @click.option("--once", is_flag=True, help="Do nothing if the brand catalogue was loaded before.")
+    def load_brand(once):
+        """Add the real Cent Mira pieces from the founder's brand material. Safe to run on a live store:
+        it only adds what is missing and never changes or removes existing products."""
+        from app.seed.brand import load_brand_catalogue
+
+        for line in load_brand_catalogue(once=once):
+            click.echo(line)
+
     @app.cli.command("expire-orders")
     def expire_orders():
         """Release stock held by unpaid orders whose payment window has passed (run from cron)."""

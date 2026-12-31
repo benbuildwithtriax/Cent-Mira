@@ -34,7 +34,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: rgba(244, 238, 226, 0.9);
+  background: rgba(253, 249, 227, 0.9);
   backdrop-filter: saturate(1.4) blur(14px);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid transparent;
@@ -90,13 +90,11 @@
   font-weight: 420;
   letter-spacing: -0.045em;
   line-height: 1;
-  font-variation-settings: "SOFT" 80, "WONK" 0;
   white-space: nowrap;
 }
 
 .wordmark em {
   font-weight: 360;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
 .wordmark__dot {
@@ -298,7 +296,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(17, 28, 21, 0.72), transparent 55%);
+  background: linear-gradient(to top, rgba(20, 24, 9, 0.72), transparent 55%);
 }
 
 .mega__tile:hover .media img {
@@ -570,7 +568,7 @@
 .ship-meter__track {
   height: 4px;
   margin-top: 0.65rem;
-  background: rgba(31, 51, 38, 0.16);
+  background: rgba(64, 73, 30, 0.16);
   overflow: hidden;
 }
 
@@ -727,13 +725,11 @@
   letter-spacing: -0.06em;
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(201, 210, 184, 0.45);
-  font-variation-settings: "SOFT" 100, "WONK" 0;
+  -webkit-text-stroke: 1px rgba(251, 243, 197, 0.45);
   user-select: none;
 }
 
 .site-footer__mark em {
-  font-variation-settings: "SOFT" 100, "WONK" 1;
   color: var(--clay-500);
   -webkit-text-stroke: 0;
 }
@@ -746,7 +742,7 @@
   justify-content: space-between;
   gap: 0.75rem 2rem;
   padding-block: 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(201, 210, 184, 0.2);
+  border-top: 1px solid rgba(251, 243, 197, 0.2);
   background: var(--forest-900);
   font-size: var(--text-xs);
   color: var(--sage-200);
@@ -760,7 +756,7 @@
 
 .site-footer__pay li {
   padding: 0.25rem 0.6rem;
-  border: 1px solid rgba(201, 210, 184, 0.3);
+  border: 1px solid rgba(251, 243, 197, 0.3);
   border-radius: var(--radius-pill);
   font-size: 0.625rem;
   letter-spacing: 0.1em;

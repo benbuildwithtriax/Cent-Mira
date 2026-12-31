@@ -227,7 +227,6 @@ hr {
   font-weight: 380;
   line-height: var(--leading-tight);
   letter-spacing: -0.035em;
-  font-variation-settings: "SOFT" 60, "WONK" 0;
   text-wrap: balance;
 }
 
@@ -236,7 +235,6 @@ hr {
 .italic {
   font-style: italic;
   font-weight: 340;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
   letter-spacing: -0.045em;
 }
 

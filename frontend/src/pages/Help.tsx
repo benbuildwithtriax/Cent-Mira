@@ -45,7 +45,7 @@ export default function Help() {
       a: (
         <>
           You can cancel an order yourself from its order page while it is still awaiting payment or has not yet been packed. After that, get in touch
-          and we will do what we can before it leaves the studio.
+          and we will do what we can before it ships.
         </>
       ),
     },
@@ -60,7 +60,7 @@ export default function Help() {
     },
     {
       q: "A size I want is sold out. Will it come back?",
-      a: <>We cut in small runs, so some sizes do sell through. Save the piece to your wishlist — popular pieces are usually recut, and restocks are announced in our letter first.</>,
+      a: <>Save the piece to your wishlist and join the Cent Mira list at the bottom of this page. New releases and restocks are announced there first.</>,
     },
     {
       q: "How long do I have to pay for an order?",
@@ -80,7 +80,7 @@ export default function Help() {
         <h1 className="display display--l">
           Good to <em>know</em>
         </h1>
-        <p className="lede">Delivery, returns, sizing and the answers to the questions we are asked most.</p>
+        <p className="lede">Delivery across Nigeria, returns, sizing and the answers to the questions we are asked most.</p>
       </header>
 
       <div className="help__layout">
@@ -102,7 +102,7 @@ export default function Help() {
               Delivery
             </h2>
             <p className="help-section__lead">
-              Orders are packed at our studio and handed to the courier the next working day.
+              Cent Mira delivers to every state in Nigeria. Choose your state at checkout to see the options and the exact cost for your address.
               {threshold > 0 && <> Standard delivery is free on orders over <strong>{money(threshold)}</strong>.</>}
             </p>
             {shipping.error ? (
@@ -110,7 +110,7 @@ export default function Help() {
             ) : !shipping.data ? (
               <div className="skeleton" style={{ height: "14rem" }} />
             ) : (
-              <ul className="help-ship">
+              shipping.data.methods.length > 0 && <ul className="help-ship">
                 {shipping.data.methods.map((method) => (
                   <li key={method.id}>
                     <div>
@@ -150,14 +150,14 @@ export default function Help() {
             <h2 id="returns-title" className="display display--m">
               Returns &amp; exchanges
             </h2>
-            <p className="help-section__lead">Changed your mind? You have 14 days from delivery to send a piece back.</p>
+            <p className="help-section__lead">Something not right with your order? Tell us and we will look after it personally.</p>
             <ol className="help-steps">
               <li>
                 <span aria-hidden="true">1</span>
                 <div>
                   <h3>Tell us</h3>
                   <p>
-                    Email {store.support_email ? <a className="link" href={`mailto:${store.support_email}`}>{store.support_email}</a> : "our studio"} with your order number and the
+                    Email {store.support_email ? <a className="link" href={`mailto:${store.support_email}`}>{store.support_email}</a> : "us"} with your order number and the
                     piece you would like to return or swap.
                   </p>
                 </div>
@@ -165,19 +165,19 @@ export default function Help() {
               <li>
                 <span aria-hidden="true">2</span>
                 <div>
-                  <h3>Send it back</h3>
-                  <p>Pieces must be unworn and unwashed, with tags attached, in their original packaging. We will confirm the return address by email.</p>
+                  <h3>We confirm the details</h3>
+                  <p>We reply with what happens next for your order, including where to send the piece if it needs to come back.</p>
                 </div>
               </li>
               <li>
                 <span aria-hidden="true">3</span>
                 <div>
                   <h3>Refund or exchange</h3>
-                  <p>Once the piece is back with us and checked, we refund your original payment method or send the new size — whichever you asked for.</p>
+                  <p>Once that is agreed, we arrange the exchange or refund with you directly.</p>
                 </div>
               </li>
             </ol>
-            <p className="help-section__note">If a piece arrives faulty or is not what you ordered, tell us straight away and we will put it right, including the cost of sending it back.</p>
+            <p className="help-section__note">If a piece arrives faulty or is not what you ordered, tell us straight away and we will put it right.</p>
           </section>
 
           <section id="sizing" className="help-section" aria-labelledby="sizing-title">
@@ -185,7 +185,7 @@ export default function Help() {
               Sizing
             </h2>
             <p className="help-section__lead">
-              Our cuts are relaxed. If you like a closer fit, or sit between two sizes, take the smaller one. Each product page also notes the fit of that piece.
+              Measure a piece you already love and compare it with the charts below. Not sure? Ask us before you order.
             </p>
             <div className="help-sizes">
               {SIZE_CHARTS.map((chart) => (
@@ -225,7 +225,7 @@ export default function Help() {
             <h2 id="contact-title" className="display display--m">
               Still <em>stuck?</em>
             </h2>
-            <p className="help-section__lead">A real person at the studio reads every message.</p>
+            <p className="help-section__lead">A real person reads every message. Personalised care, on every order.</p>
             <ul className="help-contact__list">
               {store.support_email && (
                 <li>

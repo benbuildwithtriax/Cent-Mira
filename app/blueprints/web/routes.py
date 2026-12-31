@@ -16,9 +16,11 @@ YEAR = 60 * 60 * 24 * 365
 PRIVATE_PREFIXES = ("/account", "/admin", "/checkout", "/bag", "/pay", "/orders", "/login", "/register",
                     "/forgot-password", "/reset-password")
 DEFAULT_DESCRIPTION = (
-    "Cent Mira is an independent fashion label from Lagos: earth-dyed staples, considered workwear "
-    "and easy dresses in forest greens and warm clays."
+    "Cent Mira is a Nigerian fashion and lifestyle brand inspired by growth, ambition, self-expression "
+    "and abundance. Free Lifestyle pieces, delivered nationwide."
 )
+TAGLINE = "Wear your story. Live your freedom."
+SHARE_IMAGE = "/brand/og-image.jpg"
 
 
 @web_bp.get("/health")
@@ -73,8 +75,8 @@ def seo_for(path):
     base = current_app.config["PUBLIC_URL"]
     store = get_setting("store")
     name = store.get("name") or "Cent Mira"
-    meta = {"title": f"{name} — Earth-toned fashion from Lagos", "description": DEFAULT_DESCRIPTION,
-            "image": None, "type": "website", "url": base + path, "robots": None, "ld": None}
+    meta = {"title": f"{name} — {TAGLINE}", "description": DEFAULT_DESCRIPTION,
+            "image": _absolute(SHARE_IMAGE), "type": "website", "url": base + path, "robots": None, "ld": None}
     status = 200
     parts = [p for p in path.split("/") if p]
 
@@ -83,10 +85,16 @@ def seo_for(path):
         meta["title"] = name
     elif not parts:
         hero = get_setting("hero")
-        meta["image"] = _absolute(hero.get("image_url"))
+        meta["image"] = _absolute(hero.get("image_url") or SHARE_IMAGE)
+        organization = {"@context": "https://schema.org", "@type": "Organization", "name": name, "url": base,
+                        "logo": _absolute("/brand/logo/lockup.svg"), "slogan": TAGLINE,
+                        "areaServed": {"@type": "Country", "name": "Nigeria"}}
+        if store.get("support_email"):
+            organization["email"] = store["support_email"]
+        if store.get("instagram"):
+            organization["sameAs"] = [store["instagram"]]
         meta["ld"] = [
-            {"@context": "https://schema.org", "@type": "Organization", "name": name, "url": base,
-             "email": store.get("support_email")},
+            organization,
             {"@context": "https://schema.org", "@type": "WebSite", "name": name, "url": base,
              "potentialAction": {"@type": "SearchAction", "target": base + "/shop?q={search_term_string}",
                                  "query-input": "required name=search_term_string"}},
@@ -102,7 +110,7 @@ def seo_for(path):
             meta.update(
                 title=f"{product.name} — {name}",
                 description=(product.subtitle or product.description or DEFAULT_DESCRIPTION)[:160],
-                image=_absolute(image.url) if image else None,
+                image=_absolute(image.url) if image else meta["image"],
                 type="product",
             )
             ld = {
@@ -121,13 +129,15 @@ def seo_for(path):
                                          "reviewCount": rating["count"]}
             meta["ld"] = [ld]
     elif parts[0] == "shop":
-        meta["title"] = f"Shop all — {name}"
+        meta["title"] = f"Shop the collection — {name}"
+        meta["description"] = (f"Shop {name}: streetwear and lifestyle pieces made to be worn your way. "
+                               "Secure checkout and delivery to every state in Nigeria.")
         if len(parts) == 2:
             category = Category.query.filter_by(slug=parts[1], is_active=True).first()
             if category:
                 meta.update(title=f"{category.name} — {name}",
                             description=(category.description or DEFAULT_DESCRIPTION)[:160],
-                            image=_absolute(category.image_url))
+                            image=_absolute(category.image_url) or meta["image"])
             else:
                 meta["title"], meta["robots"], status = f"Not found — {name}", "noindex", 404
         if request.args:
@@ -135,12 +145,14 @@ def seo_for(path):
             meta["url"] = base + path
     elif parts[0] == "collections":
         meta["title"] = f"Collections — {name}"
+        meta["description"] = (f"Explore the {name} collections: curated edits, distinctive pieces and limited "
+                               "releases, delivered nationwide.")
         if len(parts) == 2:
             collection = Collection.query.filter_by(slug=parts[1], is_active=True).first()
             if collection:
                 meta.update(title=f"{collection.name} — {name}",
                             description=(collection.tagline or collection.description or DEFAULT_DESCRIPTION)[:160],
-                            image=_absolute(collection.image_url))
+                            image=_absolute(collection.image_url) or meta["image"])
             else:
                 meta["title"], meta["robots"], status = f"Not found — {name}", "noindex", 404
     elif parts[0] == "about":
@@ -148,6 +160,8 @@ def seo_for(path):
         meta["description"] = get_setting("story").get("body", DEFAULT_DESCRIPTION)[:160]
     elif parts[0] == "help":
         meta["title"] = f"Delivery, returns & help — {name}"
+        meta["description"] = (f"How ordering from {name} works: nationwide delivery across Nigeria, payment, "
+                               "order tracking, returns and sizing.")
     elif parts[0] in ("track-order",):
         meta["title"] = name
         meta["robots"] = "noindex, follow"
@@ -162,7 +176,8 @@ def render_seo(meta):
         f"<title>{e(meta['title'])}</title>",
         f'<meta name="description" content="{e(meta["description"])}">',
         f'<link rel="canonical" href="{e(meta["url"])}">',
-        f'<meta property="og:site_name" content="Cent Mira">',
+        '<meta property="og:site_name" content="Cent Mira">',
+        '<meta property="og:locale" content="en_NG">',
         f'<meta property="og:type" content="{e(meta["type"])}">',
         f'<meta property="og:title" content="{e(meta["title"])}">',
         f'<meta property="og:description" content="{e(meta["description"])}">',

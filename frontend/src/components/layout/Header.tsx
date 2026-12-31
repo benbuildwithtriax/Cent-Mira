@@ -1,3 +1,4 @@
+import { Logo } from "../Logo";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/auth";
@@ -33,8 +34,7 @@ function Announcement() {
 export function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
     <Link to="/" className="wordmark" aria-label="Cent Mira — home" onClick={onClick}>
-      Cent <em>Mira</em>
-      <span className="wordmark__dot" aria-hidden="true" />
+      <Logo variant="wordmark" />
     </Link>
   );
 }
@@ -143,9 +143,6 @@ export function Header() {
             >
               Collections <Icon name="chevron" size="sm" />
             </button>
-            <NavLink to="/shop?on_sale=1" className="primary-nav__link primary-nav__link--sale" onMouseEnter={() => open(null)}>
-              Sale
-            </NavLink>
             <NavLink to="/about" className="primary-nav__link" onMouseEnter={() => open(null)}>
               Our story
             </NavLink>

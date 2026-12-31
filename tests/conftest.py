@@ -7,6 +7,7 @@ from app import create_app
 from app.extensions import db
 from app.models import Category, Collection, Coupon, Product, ProductImage, ProductVariant, ShippingMethod, User
 from app.services import inventory
+from app.services.settings import DEFAULTS, set_setting
 
 API = "/api/v1"
 
@@ -106,6 +107,9 @@ def catalog(app):
         Coupon(code="TEN", type="percent", value=10),
         Coupon(code="ONCE", type="fixed", value=100000, usage_limit=1),
     ])
+    # Store rules the checkout tests rely on (the shipped defaults leave both offers switched off).
+    set_setting("store", {**DEFAULTS["store"], "free_shipping_threshold": 15000000,
+                          "pay_on_delivery_enabled": True, "pay_on_delivery_states": ["Lagos"]})
     db.session.commit()
     jacket = make_product("Field Jacket", 5000000, stock=5, category=outerwear, featured=True)
     dress = make_product("Clay Dress", 3000000, stock=2, sizes=("S",), colors=("Clay",), category=dresses,

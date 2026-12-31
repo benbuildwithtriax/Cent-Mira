@@ -10,8 +10,8 @@ test("phone: menu, listing filters, product and bag", async ({ page, request }) 
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog");
   await expect(menu).toBeVisible();
-  await menu.getByRole("link", { name: /Sale/ }).click();
-  await expect(page).toHaveURL(/\/shop\?on_sale=1/);
+  await menu.getByRole("link", { name: /New in/ }).click();
+  await expect(page).toHaveURL(/\/shop\?sort=newest/);
   await expect(page.locator(".product-card").first()).toBeVisible();
   await expectNoSidewaysScroll(page);
 

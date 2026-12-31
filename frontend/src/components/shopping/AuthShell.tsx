@@ -1,3 +1,4 @@
+import { photo } from "../../brandPhotos";
 import type { ReactNode } from "react";
 import { Img } from "../Img";
 import "../../styles/shopping.css";
@@ -23,9 +24,9 @@ export function AuthShell({ eyebrow, title, intro, children, footer }: {
       </div>
       <aside className="auth__art" aria-hidden="true">
         <div className="auth__disc" />
-        <Img src="/media/seed/editorial-portrait-960.webp" alt="" arch ratio="4 / 5" sizes="(min-width: 900px) 30vw, 0px" />
+        <Img image={photo("campaign-seated")} alt="" arch ratio="4 / 5" sizes="(min-width: 900px) 30vw, 0px" />
         <p className="auth__quote">
-          Made slow. Worn hard. <em>Kept long.</em>
+          Wear your story. <em>Live your freedom.</em>
         </p>
       </aside>
     </div>

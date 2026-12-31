@@ -586,7 +586,7 @@
 .story__points {
   display: grid;
   width: 100%;
-  border-top: 1px solid rgba(201, 210, 184, 0.25);
+  border-top: 1px solid rgba(251, 243, 197, 0.25);
 }
 
 .story__points li {
@@ -594,7 +594,7 @@
   grid-template-columns: 3rem 1fr;
   gap: 1rem;
   padding-block: 1.2rem;
-  border-bottom: 1px solid rgba(201, 210, 184, 0.25);
+  border-bottom: 1px solid rgba(251, 243, 197, 0.25);
 }
 
 .story__no {

@@ -1,20 +1,19 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { COLLECTION_INTRO, COLOURS, GALLERY, MARQUEE, MINDSET, SIGNATURE, STATS, TAGLINE, VOICES } from "../brand";
+import { photo } from "../brandPhotos";
 import { Icon } from "../components/Icon";
 import { Img } from "../components/Img";
+import { Logo, Stripes } from "../components/Logo";
 import { ProductCard, ProductCardSkeleton, ProductGrid } from "../components/ProductCard";
-import { ArrowLink, ButtonLink, ErrorState, Price, Reveal, Stars } from "../components/ui";
+import { ArrowLink, ButtonLink, ErrorState, Modal, Price, Reveal, Stars } from "../components/ui";
 import { useSite } from "../context/site";
 import { useToast } from "../context/toast";
 import { useApi } from "../lib/hooks";
+import { emphasise } from "../lib/text";
 import type { Category, HomeData, ProductCardData } from "../lib/types";
 
-/** Editors mark italics with asterisks: "Clothes with *dirt* under their nails." */
-export function emphasise(text: string): ReactNode[] {
-  return text.split("*").map((part, index) => (index % 2 ? <em key={index}>{part}</em> : part));
-}
-
-const MARQUEE = ["Earth-dyed", "Small runs", "Made in Lagos", "Worn hard", "Kept long", "No fast fashion"];
+export { emphasise };
 
 function Marquee() {
   const row = (hidden: boolean) => (
@@ -22,9 +21,7 @@ function Marquee() {
       {MARQUEE.map((word) => (
         <li key={word}>
           {word}
-          <span className="marquee__star" aria-hidden="true">
-            ✺
-          </span>
+          <Logo variant="monogram" className="marquee__mark" />
         </li>
       ))}
     </ul>
@@ -39,21 +36,21 @@ function Marquee() {
   );
 }
 
-/** Circular "stamp" of text that turns slowly; purely decorative. */
-function Stamp({ text }: { text: string }) {
+/** Circular seal of text that turns slowly around the monogram; purely decorative. */
+function Seal({ text }: { text: string }) {
   return (
-    <div className="stamp" aria-hidden="true">
+    <div className="seal" aria-hidden="true">
       <svg viewBox="0 0 120 120">
         <defs>
-          <path id="stamp-circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
+          <path id="seal-circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
         </defs>
         <text>
-          <textPath href="#stamp-circle" textLength="286" lengthAdjust="spacing">
+          <textPath href="#seal-circle" textLength="286" lengthAdjust="spacing">
             {text}
           </textPath>
         </text>
       </svg>
-      <span className="stamp__core">CM</span>
+      <Logo variant="monogram" className="seal__core" />
     </div>
   );
 }
@@ -61,49 +58,58 @@ function Stamp({ text }: { text: string }) {
 function Hero({ data }: { data: HomeData }) {
   const { hero } = data;
   const spot = data.featured[0] || data.new_arrivals[0];
+  const main = photo("campaign-seated");
+  const side = photo("look-01-front");
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap hero__grid">
-        <div className="hero__copy">
-          <p className="eyebrow hero__eyebrow">{hero.eyebrow}</p>
-          <h1 id="hero-title" className="display display--xl hero__title">
+    <section className="bhero" aria-labelledby="hero-title">
+      <div className="bhero__pattern" aria-hidden="true" />
+      <div className="wrap bhero__grid">
+        <div className="bhero__copy">
+          <Stripes className="bhero__stripes" />
+          <p className="signature bhero__signature">{hero.eyebrow || SIGNATURE}</p>
+          <h1 id="hero-title" className="display bhero__title">
             {emphasise(hero.headline)}
           </h1>
-          <p className="lede hero__lede">{hero.subheadline}</p>
-          <div className="cluster hero__actions">
-            <ButtonLink to={hero.cta_href} size="lg">
+          <p className="bhero__lede">{hero.subheadline}</p>
+          <div className="cluster bhero__actions">
+            <ButtonLink to={hero.cta_href} variant="light" size="lg">
               {hero.cta_label} <Icon name="arrow" size="sm" />
             </ButtonLink>
-            {hero.secondary_label && <ArrowLink to={hero.secondary_href}>{hero.secondary_label}</ArrowLink>}
+            {hero.secondary_label && (
+              <ArrowLink to={hero.secondary_href} className="bhero__second">
+                {hero.secondary_label}
+              </ArrowLink>
+            )}
           </div>
         </div>
 
-        <div className="hero__visual">
-          <div className="hero__disc" aria-hidden="true" />
+        <div className="bhero__visual">
           <Img
-            src={hero.image_url}
-            alt={hero.image_alt || "Cent Mira campaign image"}
+            image={hero.image_url ? undefined : main}
+            src={hero.image_url || undefined}
+            alt={hero.image_alt || main.alt}
             arch
             eager
-            ratio="4 / 5.2"
-            sizes="(min-width: 900px) 42vw, 92vw"
-            className="hero__image"
+            ratio="4 / 5.3"
+            sizes="(min-width: 900px) 38vw, 88vw"
+            className="bhero__image"
           />
-          <Stamp text="New season • Made in Lagos • Small runs • " />
+          <Img image={side} alt={side.alt} ratio="4 / 5" sizes="(min-width: 900px) 15vw, 34vw" className="bhero__side" />
+          <Seal text="Wear your story • Live your freedom • " />
+          <p className="bhero__vertical signature" aria-hidden="true">
+            {SIGNATURE}
+          </p>
           {spot && (
-            <Link to={`/products/${spot.slug}`} className="hero__spot">
+            <Link to={`/products/${spot.slug}`} className="bhero__spot">
               <Img image={spot.image} alt="" ratio="1 / 1" sizes="96px" />
-              <span className="hero__spot-text">
-                <span className="label muted">In the picture</span>
-                <span className="hero__spot-name">{spot.name}</span>
+              <span className="bhero__spot-text">
+                <span className="label muted">In the collection</span>
+                <span className="bhero__spot-name">{spot.name}</span>
                 <Price price={spot.price} compareAt={spot.compare_at_price} />
               </span>
               <Icon name="arrow" size="sm" />
             </Link>
           )}
-          <p className="hero__vertical" aria-hidden="true">
-            N°01 — {hero.eyebrow}
-          </p>
         </div>
       </div>
     </section>
@@ -166,7 +172,7 @@ function Collections({ data }: { data: HomeData }) {
     <section className="section edits" aria-labelledby="edits-title">
       <div className="wrap">
         <SectionHead
-          no="02"
+          no="03"
           kicker="Featured collections"
           title={
             <span id="edits-title">
@@ -263,11 +269,11 @@ function Favourites({ data }: { data: HomeData }) {
     <section className="section" aria-labelledby="favourites-title">
       <div className="wrap">
         <SectionHead
-          no="03"
+          no="04"
           kicker="What everyone is wearing"
           title={
             <span id="favourites-title">
-              Loved <em>loudly</em>
+              Most <em>wanted</em>
             </span>
           }
         />
@@ -300,44 +306,6 @@ function Favourites({ data }: { data: HomeData }) {
   );
 }
 
-function Story({ data }: { data: HomeData }) {
-  const { story } = data;
-  return (
-    <section className="story" aria-labelledby="story-title">
-      <div className="wrap story__grid">
-        <Reveal className="story__visual" clip>
-          <Img src={story.image_url} alt="" ratio="4 / 5" sizes="(min-width: 900px) 40vw, 92vw" />
-        </Reveal>
-        <div className="story__copy">
-          <Reveal>
-            <p className="eyebrow eyebrow--light">{story.eyebrow}</p>
-            <h2 id="story-title" className="display display--l">
-              {emphasise(story.headline)}
-            </h2>
-            <p className="story__body">{story.body}</p>
-          </Reveal>
-          <ol className="story__points">
-            {story.points.map((point, index) => (
-              <Reveal as="li" key={point.title} delay={index * 110}>
-                <span className="story__no">{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3>{point.title}</h3>
-                  <p>{point.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
-          <Reveal>
-            <ButtonLink to="/about" variant="ghost-light">
-              Read our story
-            </ButtonLink>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** Big type index of categories. On desktop, a photo follows the pointer across the list. */
 function CategoryIndex({ categories }: { categories: Category[] }) {
   const [active, setActive] = useState<number | null>(null);
@@ -355,7 +323,7 @@ function CategoryIndex({ categories }: { categories: Category[] }) {
     <section className="section index" aria-labelledby="index-title">
       <div className="wrap">
         <SectionHead
-          no="04"
+          no="05"
           kicker="Shop by category"
           title={
             <span id="index-title">
@@ -398,7 +366,7 @@ function Reviews({ data }: { data: HomeData }) {
     <section className="section voices" aria-labelledby="voices-title">
       <div className="wrap">
         <SectionHead
-          no="05"
+          no="07"
           kicker="Verified reviews"
           title={
             <span id="voices-title">
@@ -434,11 +402,335 @@ function Reviews({ data }: { data: HomeData }) {
   );
 }
 
+
+/** "We are more than / what we wear": the two panels of the brand artwork, with the founder's words beside them. */
+function Manifesto({ data }: { data: HomeData }) {
+  const { story } = data;
+  const [first, second = ""] = story.headline.split("*");
+  return (
+    <section className="manifesto" aria-labelledby="story-title">
+      <div className="wrap manifesto__grid">
+        <h2 id="story-title" className="manifesto__panels">
+          <Reveal as="div" className="manifesto__panel manifesto__panel--clay">
+            <Stripes />
+            <span className="display">{first.trim()}</span>
+          </Reveal>
+          <Reveal as="div" className="manifesto__panel manifesto__panel--green" delay={140}>
+            <Stripes />
+            <span className="display">{second.trim()}</span>
+          </Reveal>
+        </h2>
+        <Reveal className="manifesto__copy" delay={220}>
+          <p className="signature">{story.eyebrow}</p>
+          <p className="manifesto__body">{story.body}</p>
+          <p className="manifesto__sign">Cent Mira — {TAGLINE}</p>
+          <ul className="palette" aria-label="The Cent Mira colours">
+            {COLOURS.map((colour) => (
+              <li key={colour.name}>
+                <span className="palette__chip" style={{ background: colour.hex }} />
+                <em>{colour.name}</em>
+              </li>
+            ))}
+          </ul>
+          <ArrowLink to="/about">Read our story</ArrowLink>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/** The collection: the founder's introduction, then the pieces themselves. */
+function Looks({ data }: { data: HomeData }) {
+  const seen = new Set<number>();
+  const products = [...data.featured, ...data.new_arrivals].filter((item) => !seen.has(item.id) && seen.add(item.id));
+  const lookbook = (["look-01-front", "look-02", "look-01-back"] as const).map(photo);
+  return (
+    <section className="section looks" aria-labelledby="looks-title">
+      <div className="wrap">
+        <div className="looks__head">
+          <Reveal>
+            <p className="kicker">
+              <span className="kicker__no">N°01</span> The collection
+            </p>
+            <h2 id="looks-title" className="display display--l">
+              Freedom has <em>a style</em>
+            </h2>
+          </Reveal>
+          <Reveal className="looks__intro" delay={120}>
+            <p>{COLLECTION_INTRO}</p>
+            <ButtonLink to="/shop" size="lg">
+              View collection <Icon name="arrow" size="sm" />
+            </ButtonLink>
+          </Reveal>
+        </div>
+      </div>
+      {products.length > 4 ? (
+        <Rail products={products} />
+      ) : products.length ? (
+        <div className="wrap">
+          <ul className={`looks__grid looks__grid--${products.length}`}>
+            {products.map((product, index) => (
+              <Reveal as="li" key={product.id} delay={index * 110} className="looks__item">
+                <ProductCard product={product} sizes="(min-width: 900px) 30vw, 88vw" />
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="wrap">
+          <ul className="looks__grid looks__grid--3">
+            {lookbook.map((image, index) => (
+              <Reveal as="li" key={image.url} delay={index * 110} className="looks__item">
+                <Link to="/shop" className="looks__still" aria-label="View the collection">
+                  <Img image={image} alt={image.alt} ratio="4 / 5" sizes="(min-width: 900px) 30vw, 88vw" />
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Counts up to its value the first time it scrolls into view. */
+function Counter({ value, suffix }: { value: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    const node = ref.current;
+    const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!node || still || typeof IntersectionObserver === "undefined") return;
+    setShown(0);
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const started = performance.now();
+        const tick = (now: number) => {
+          const progress = Math.min(1, (now - started) / 1400);
+          setShown(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+          if (progress < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+  return (
+    <span ref={ref} className="stats__value">
+      <span aria-hidden="true">
+        {shown}
+        {suffix}
+      </span>
+      <span className="sr-only">
+        {value}
+        {suffix}
+      </span>
+    </span>
+  );
+}
+
+function Stats() {
+  return (
+    <section className="stats" aria-label="Cent Mira in numbers">
+      <div className="stats__pattern" aria-hidden="true" />
+      <ul className="wrap stats__grid">
+        {STATS.map((stat, index) => (
+          <Reveal as="li" key={stat.label} delay={index * 90}>
+            <Counter value={stat.value} suffix={stat.suffix} />
+            <span className="stats__label">{stat.label}</span>
+          </Reveal>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Gallery() {
+  const [open, setOpen] = useState<number | null>(null);
+  const current = open === null ? null : GALLERY[open];
+  const step = (by: number) => setOpen((index) => (index === null ? index : (index + by + GALLERY.length) % GALLERY.length));
+
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") step(1);
+      if (event.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <section className="section gallery" aria-labelledby="gallery-title">
+      <div className="wrap">
+        <SectionHead
+          no="02"
+          kicker="Our gallery"
+          title={
+            <span id="gallery-title">
+              Worn <em>out loud</em>
+            </span>
+          }
+          action={<p className="gallery__note">Studio, street and runway. Tap a frame to open it.</p>}
+        />
+      </div>
+      <ul className="gallery__strip">
+        {GALLERY.map((item, index) => {
+          const image = photo(item.photo);
+          return (
+            <Reveal as="li" key={item.photo} className={`gallery__item gallery__item--${item.shape}`} delay={(index % 4) * 80}>
+              <button type="button" className="gallery__btn" onClick={() => setOpen(index)} aria-label={`Open photo: ${image.alt}`}>
+                <Img image={image} alt={image.alt} ratio={item.shape === "square" ? "1 / 1" : "3 / 4"} sizes="(min-width: 900px) 24vw, 62vw" />
+                <span className="gallery__tag">
+                  <span>{String(index + 1).padStart(2, "0")}</span> {item.tag}
+                </span>
+              </button>
+            </Reveal>
+          );
+        })}
+      </ul>
+      <Modal open={current !== null} onClose={() => setOpen(null)} title={current ? current.tag : ""} width={760}>
+        {current && (
+          <div className="lightbox">
+            <img
+              key={current.photo}
+              src={photo(current.photo).url}
+              srcSet={Object.entries(photo(current.photo).sizes).map(([width, url]) => `${url} ${width}w`).join(", ")}
+              sizes="(min-width: 800px) 720px, 92vw"
+              alt={photo(current.photo).alt}
+            />
+            <div className="lightbox__nav">
+              <button type="button" className="rail__btn" onClick={() => step(-1)} aria-label="Previous photo">
+                <Icon name="arrow" className="flip" />
+              </button>
+              <span className="label">
+                {String((open ?? 0) + 1).padStart(2, "0")} / {String(GALLERY.length).padStart(2, "0")}
+              </span>
+              <button type="button" className="rail__btn" onClick={() => step(1)} aria-label="Next photo" data-autofocus>
+                <Icon name="arrow" />
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </section>
+  );
+}
+
+function Voices() {
+  return (
+    <section className="section voices2" aria-labelledby="voices2-title">
+      <div className="wrap">
+        <SectionHead
+          no="06"
+          kicker="The community"
+          title={
+            <span id="voices2-title">
+              What people <em>are saying!</em>
+            </span>
+          }
+        />
+        <ul className="voices2__grid">
+          {VOICES.map((voice, index) => (
+            <Reveal as="li" key={voice.name} className={`voice2 voice2--${index % 2 ? "green" : "clay"}`} delay={index * 120}>
+              <blockquote>
+                <p className="voice2__quote">“{voice.quote}”</p>
+              </blockquote>
+              <p className="voice2__meaning">
+                <span className="label">What they’re really saying</span>
+                {voice.meaning}
+              </p>
+              <p className="voice2__name">{voice.name}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Cent Mira ships across the whole country: every state scrolls past. */
+function Nationwide({ states }: { states: string[] }) {
+  const half = Math.ceil(states.length / 2);
+  const rows = [states.slice(0, half), states.slice(half)];
+  return (
+    <section className="nation" aria-labelledby="nation-title">
+      <div className="wrap nation__head">
+        <Reveal>
+          <p className="kicker">
+            <span className="kicker__no">N°08</span> Nationwide
+          </p>
+          <h2 id="nation-title" className="display display--l">
+            Style without <em>boundaries.</em>
+          </h2>
+        </Reveal>
+        <Reveal className="nation__copy" delay={120}>
+          <p>
+            Cent Mira is a Nigerian brand, for everyone in Nigeria. Wherever you are in the country, the collection
+            comes to you.
+          </p>
+          <ArrowLink to="/help#delivery">How delivery works</ArrowLink>
+        </Reveal>
+      </div>
+      {states.length > 0 && (
+        <div className="nation__rows">
+          <p className="sr-only">We deliver to every state in Nigeria: {states.join(", ")}.</p>
+          {rows.map((row, index) => (
+            <div key={index} className={`nation__row ${index ? "nation__row--back" : ""}`} aria-hidden="true">
+              <ul>
+                {[...row, ...row].map((state, position) => (
+                  <li key={`${state}-${position}`}>{state}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Closing() {
+  const image = photo("campaign-portrait");
+  return (
+    <section className="closing" aria-labelledby="closing-title">
+      <div className="wrap closing__grid">
+        <Reveal className="closing__visual" clip>
+          <Img image={image} alt={image.alt} ratio="2 / 3" sizes="(min-width: 900px) 30vw, 80vw" />
+        </Reveal>
+        <Reveal className="closing__copy" delay={120}>
+          <Logo variant="monogram" className="closing__mark" />
+          <h2 id="closing-title" className="display closing__title">
+            {MINDSET}
+          </h2>
+          <p className="signature">{SIGNATURE}</p>
+          <div className="cluster">
+            <ButtonLink to="/shop" variant="light" size="lg">
+              Explore collection <Icon name="arrow" size="sm" />
+            </ButtonLink>
+            <ArrowLink to="/collections" className="bhero__second">
+              All collections
+            </ArrowLink>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 const PROMISES = [
-  { icon: "truck", title: "Nationwide delivery", text: "Lagos in 1–2 days, everywhere else in 3–5." },
-  { icon: "return", title: "14-day returns", text: "Changed your mind? Send it back unworn." },
-  { icon: "lock", title: "Secure payment", text: "Cards, transfer and USSD via Paystack." },
-  { icon: "leaf", title: "Made in small runs", text: "Less waste, better clothes." },
+  { icon: "truck", title: "Nationwide delivery", text: "We deliver to every state in Nigeria." },
+  { icon: "heart", title: "Personalised care", text: "Every order is looked after by a real person." },
+  { icon: "lock", title: "Secure payment", text: "Cards, bank transfer and USSD through Paystack." },
+  { icon: "box", title: "Order tracking", text: "Follow your order from payment to your door." },
 ];
 
 export default function Home() {
@@ -448,39 +740,30 @@ export default function Home() {
   if (error) return <ErrorState message={error.message} onRetry={reload} />;
   if (loading || !data) {
     return (
-      <div className="wrap section" aria-busy="true">
-        <div className="skeleton" style={{ height: "62vh" }} />
+      <div className="bhero bhero--loading" aria-busy="true">
+        <Logo variant="monogram" className="bhero__loader" label="Loading Cent Mira" />
       </div>
     );
   }
+
+  const total = new Set([...data.new_arrivals, ...data.featured, ...data.trending, ...data.best_sellers].map((item) => item.id)).size;
 
   return (
     <>
       <Hero data={data} />
       <Marquee />
-
-      <section className="section" aria-labelledby="new-title">
-        <div className="wrap">
-          <SectionHead
-            no="01"
-            kicker="New arrivals"
-            title={
-              <span id="new-title">
-                Just <em>landed</em>
-              </span>
-            }
-            action={<ArrowLink to="/shop?sort=newest">Shop all new</ArrowLink>}
-          />
-        </div>
-        <Rail products={data.new_arrivals} />
-      </section>
-
+      <Manifesto data={data} />
+      <Looks data={data} />
+      <Stats />
+      <Gallery />
       <Collections data={data} />
       <Campaign data={data} />
-      <Favourites data={data} />
-      <Story data={data} />
+      {total > 4 && <Favourites data={data} />}
       <CategoryIndex categories={site.categories} />
+      <Voices />
       <Reviews data={data} />
+      <Nationwide states={site.states} />
+      <Closing />
 
       <section className="promises" aria-label="Why shop with Cent Mira">
         <ul className="wrap promises__grid">

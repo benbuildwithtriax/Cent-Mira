@@ -11,54 +11,57 @@ NIGERIAN_STATES = [
     "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
 ]
 
+# Brand wording below is the founder's own, from the Cent Mira brand material. Business facts that
+# only the owner can confirm (contact details, free-delivery threshold, pay on delivery) start empty
+# or switched off and are set in Admin -> Settings.
 DEFAULTS = {
     "store": {
         "name": "Cent Mira",
-        "support_email": "hello@centmira.example",
-        "support_phone": "+234 800 000 0000",
-        "instagram": "https://instagram.com/",
-        "free_shipping_threshold": 15000000,  # kobo -> NGN 150,000
-        "pay_on_delivery_enabled": True,
-        "pay_on_delivery_states": ["Lagos"],
+        "support_email": "",
+        "support_phone": "",
+        "instagram": "",
+        "free_shipping_threshold": 0,  # kobo; 0 means no free-delivery offer
+        "pay_on_delivery_enabled": False,
+        "pay_on_delivery_states": [],  # empty means every state, once enabled
     },
     "announcement": {
         "enabled": True,
         "messages": [
-            "Free delivery on orders over ₦150,000",
-            "New season: The Dry Season Edit has landed",
-            "Pay on delivery available within Lagos",
+            "Wear your story. Live your freedom.",
+            "Delivering to every state in Nigeria",
+            "Freedom has a style",
         ],
     },
     "hero": {
-        "eyebrow": "Dry Season Edit — 2026",
-        "headline": "Clothes with *dirt* under their nails.",
-        "subheadline": "Earth-dyed staples and loud little details, cut in Lagos for people who dress like they mean it.",
-        "cta_label": "Shop new arrivals",
-        "cta_href": "/shop?sort=newest",
-        "secondary_label": "Explore the edit",
-        "secondary_href": "/collections",
-        "image_url": "",
+        "eyebrow": "Free Lifestyle",
+        "headline": "Wear your story. *Live your freedom.*",
+        "subheadline": "A lifestyle inspired by freedom, growth, ambition and abundance.",
+        "cta_label": "Shop collection",
+        "cta_href": "/shop",
+        "secondary_label": "Our story",
+        "secondary_href": "/about",
+        "image_url": "",  # empty: the storefront uses the Cent Mira campaign photograph
         "image_alt": "",
     },
     "campaign": {
-        "enabled": True,
-        "eyebrow": "First order",
-        "headline": "Ten percent off, *on the house.*",
-        "body": "New here? Use the code at checkout and take ten percent off your first Cent Mira order.",
-        "cta_label": "Start shopping",
+        "enabled": False,
+        "eyebrow": "",
+        "headline": "",
+        "body": "",
+        "cta_label": "Shop collection",
         "cta_href": "/shop",
-        "coupon_code": "FIRSTCENT",
+        "coupon_code": "",
         "image_url": "",
     },
     "story": {
-        "eyebrow": "The Cent Mira way",
-        "headline": "Made slow. Worn hard. *Kept long.*",
-        "body": "We started Cent Mira with one rail of overshirts and a stubborn idea: that everyday clothes should feel like they came from somewhere. Every piece is cut in small runs, dyed in colours borrowed from the ground, and finished by people we know by name.",
+        "eyebrow": "Our story",
+        "headline": "We are more than *what we wear*",
+        "body": "We are the stories we carry, the dreams we pursue and the freedom we create. Cent Mira is a fashion and lifestyle brand inspired by growth, ambition, self-expression and abundance. Every piece represents a journey. Every collection carries an identity. Every individual has a story worth expressing. We believe in becoming more, living freely and creating a life beyond limitations.",
         "image_url": "",
         "points": [
-            {"title": "Small runs", "text": "We cut in batches of a few hundred, so nothing sits in a warehouse."},
-            {"title": "Earth palette", "text": "Greens, clays and stones that get better the more you wash them."},
-            {"title": "Fair making", "text": "Sewn by partner workshops in Lagos and Aba, paid above market rate."},
+            {"title": "A journey", "text": "Every piece represents a journey."},
+            {"title": "An identity", "text": "Every collection carries an identity."},
+            {"title": "A story", "text": "Every individual has a story worth expressing."},
         ],
     },
 }

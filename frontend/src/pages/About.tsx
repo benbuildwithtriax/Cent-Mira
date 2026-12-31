@@ -1,18 +1,24 @@
 import { Link } from "react-router-dom";
+import { COLOURS, MINDSET, SIGNATURE, TAGLINE } from "../brand";
+import { photo } from "../brandPhotos";
 import { Img } from "../components/Img";
+import { Logo, Stripes } from "../components/Logo";
 import { ButtonLink, Crumbs, Reveal } from "../components/ui";
 import { useSite } from "../context/site";
 import { useApi, useTitle } from "../lib/hooks";
+import { emphasise } from "../lib/text";
 import type { HomeData } from "../lib/types";
-import { emphasise } from "./Home";
 import "../styles/catalog.css";
 
-const PROCESS = [
-  { title: "Draw", text: "Every piece starts as a pencil sketch and an argument about pockets. We design around fabrics we can actually get, not the other way round." },
-  { title: "Dye", text: "Our palette comes from the ground: forest, moss, clay, sand. Colours are chosen to fade well, because the tenth wash matters more than the first." },
-  { title: "Cut", text: "We cut in small runs so nothing sits in a warehouse waiting for a markdown. When a size sells through, we cut again — or we do not." },
-  { title: "Sew", text: "Partner workshops finish each garment by hand where it counts: buttonholes, hems, the inside seams nobody sees but you." },
+/** The four things the Cent Mira lifestyle is inspired by, each in the brand's own words. */
+const MINDSETS = [
+  { title: "Freedom", text: MINDSET },
+  { title: "Growth", text: "We believe in becoming more." },
+  { title: "Ambition", text: "We are the dreams we pursue." },
+  { title: "Abundance", text: "Creating a life beyond limitations." },
 ];
+
+const FRAMES = (["street-crew", "runway-utility", "studio-denim-back"] as const).map(photo);
 
 export default function About() {
   useTitle("Our story");
@@ -20,43 +26,47 @@ export default function About() {
   const { site } = useSite();
   const story = data?.story;
   const edits = site.collections.slice(0, 3);
+  const poster = photo("campaign-poster");
 
   return (
     <div className="about">
       <header className="wrap about-hero">
         <Crumbs items={[{ label: "Home", to: "/" }, { label: "Our story" }]} />
-        <p className="eyebrow">{story?.eyebrow || "The Cent Mira way"}</p>
+        <p className="signature about-hero__signature">{SIGNATURE}</p>
         <h1 className="display display--xl about-hero__title">
-          {story ? emphasise(story.headline) : <>Made slow. Worn hard. <em>Kept long.</em></>}
+          {story ? emphasise(story.headline) : <>We are more than <em>what we wear</em></>}
         </h1>
       </header>
 
       <section className="wrap about-intro">
         <Reveal className="about-intro__visual" clip>
-          {story ? (
-            <Img src={story.image_url} alt="" eager ratio="4 / 5" sizes="(min-width: 900px) 40vw, 92vw" />
-          ) : (
-            <div className="skeleton" style={{ aspectRatio: "4 / 5" }} />
-          )}
+          <Img
+            image={story?.image_url ? undefined : poster}
+            src={story?.image_url || undefined}
+            alt={story?.image_url ? "" : poster.alt}
+            eager
+            ratio="5 / 7"
+            sizes="(min-width: 900px) 40vw, 92vw"
+          />
         </Reveal>
         <div className="about-intro__copy">
           <Reveal>
+            <Stripes />
             <p className="about-intro__lead">
               {story?.body ||
-                "Everyday clothes should feel like they came from somewhere. Ours are cut in small runs, dyed in colours borrowed from the ground, and finished by people we know by name."}
+                "We are the stories we carry, the dreams we pursue and the freedom we create. Cent Mira is a fashion and lifestyle brand inspired by growth, ambition, self-expression and abundance."}
             </p>
           </Reveal>
           <Reveal>
-            <div className="prose">
-              <p>
-                Cent Mira is a small studio. We make shirts, trousers, knits and outerwear in a handful of earth colours, and we would rather make
-                one good overshirt than five forgettable ones. Nothing here is designed to be thrown away next season.
-              </p>
-              <p>
-                That means fewer drops, shorter runs and the occasional sold-out size. It also means clothes that soften, fade and settle into the
-                shape of the person wearing them.
-              </p>
-            </div>
+            <p className="about-intro__sign">Cent Mira — {TAGLINE}</p>
+            <ul className="palette" aria-label="The Cent Mira colours">
+              {COLOURS.map((colour) => (
+                <li key={colour.name}>
+                  <span className="palette__chip" style={{ background: colour.hex }} />
+                  <em>{colour.name}</em>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>
@@ -65,7 +75,7 @@ export default function About() {
         <section className="about-values" aria-labelledby="about-values-title">
           <div className="wrap">
             <h2 id="about-values-title" className="display display--l">
-              What we <em>hold to</em>
+              What every piece <em>carries</em>
             </h2>
             <ol className="about-values__list">
               {story.points.map((point, index) => (
@@ -82,28 +92,41 @@ export default function About() {
 
       <section className="wrap about-process" aria-labelledby="about-process-title">
         <div className="about-process__head">
-          <p className="kicker">How a piece gets made</p>
+          <p className="kicker">A lifestyle inspired by</p>
           <h2 id="about-process-title" className="display display--l">
-            Four slow <em>steps</em>
+            Freedom has <em>a style</em>
           </h2>
         </div>
         <ol className="about-process__steps">
-          {PROCESS.map((step, index) => (
-            <Reveal as="li" key={step.title} delay={index * 80}>
+          {MINDSETS.map((item, index) => (
+            <Reveal as="li" key={item.title} delay={index * 80}>
               <span className="about-process__no" aria-hidden="true">
                 {index + 1}
               </span>
-              <h3 className="display display--s">{step.title}</h3>
-              <p>{step.text}</p>
+              <h3 className="display display--s">{item.title}</h3>
+              <p>{item.text}</p>
             </Reveal>
           ))}
         </ol>
       </section>
 
+      <section className="wrap about-edits" aria-labelledby="about-frames-title">
+        <h2 id="about-frames-title" className="display display--m">
+          Worn <em>out loud</em>
+        </h2>
+        <ul className="about-edits__grid">
+          {FRAMES.map((image, index) => (
+            <Reveal as="li" key={image.url} delay={index * 90}>
+              <Img image={image} alt={image.alt} ratio="3 / 4" arch={index === 1} sizes="(min-width: 900px) 30vw, 80vw" />
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+
       {edits.length > 0 && (
         <section className="wrap about-edits" aria-labelledby="about-edits-title">
           <h2 id="about-edits-title" className="display display--m">
-            See it in the <em>clothes</em>
+            See it in the <em>collections</em>
           </h2>
           <ul className="about-edits__grid">
             {edits.map((collection, index) => (
@@ -121,12 +144,13 @@ export default function About() {
 
       <section className="about-cta">
         <div className="wrap about-cta__inner">
+          <Logo variant="monogram" className="about-cta__mark" />
           <h2 className="display display--l">
-            Come and <em>look around.</em>
+            Wear your story. <em>Live your freedom.</em>
           </h2>
           <div className="cluster">
             <ButtonLink to="/shop" variant="light" size="lg">
-              Shop everything
+              Shop collection
             </ButtonLink>
             <ButtonLink to="/help" variant="ghost-light" size="lg">
               Delivery &amp; help
@@ -134,7 +158,7 @@ export default function About() {
           </div>
           {site.store.support_email && (
             <p className="about-cta__contact">
-              Questions, wholesale or press: <a href={`mailto:${site.store.support_email}`}>{site.store.support_email}</a>
+              Questions: <a href={`mailto:${site.store.support_email}`}>{site.store.support_email}</a>
             </p>
           )}
         </div>

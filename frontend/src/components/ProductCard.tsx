@@ -40,7 +40,10 @@ export function ProductCard({ product, sizes = "(min-width: 1100px) 25vw, (min-w
           <Img image={product.hover_image} alt="" sizes={sizes} className="product-card__hover" />
         )}
         <div className="product-card__tags">
-          {!product.in_stock ? (
+          {product.sizes.length === 0 ? (
+            // No sizes have been set up yet: the piece is on show but not open for orders.
+            <span className="tag tag--new">Coming soon</span>
+          ) : !product.in_stock ? (
             <span className="tag tag--out">Sold out</span>
           ) : (
             <>

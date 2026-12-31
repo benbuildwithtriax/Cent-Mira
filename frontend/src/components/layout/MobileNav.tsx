@@ -58,9 +58,6 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
             </ul>
           )}
         </div>
-        <Link to="/shop?on_sale=1" className="mobile-nav__top mobile-nav__top--sale">
-          Sale
-        </Link>
         <Link to="/about" className="mobile-nav__top">
           Our story
         </Link>

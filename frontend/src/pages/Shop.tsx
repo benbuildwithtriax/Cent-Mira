@@ -13,12 +13,12 @@ function headline(params: URLSearchParams): { kicker: string; title: [string, st
   const on = (key: string) => params.get(key) === "1" || params.get(key) === "true";
   const q = (params.get("q") || "").trim();
   if (q) return { kicker: "Search", title: ["Results for", `“${q}”`], blurb: "Pieces whose name, description or category match your search." };
-  if (on("on_sale")) return { kicker: "Sale", title: ["Marked", "down"], blurb: "Last sizes and end-of-run pieces at kinder prices. When they are gone, they are gone." };
-  if (on("new") || params.get("sort") === "newest") return { kicker: "New arrivals", title: ["Just", "landed"], blurb: "The newest pieces off the cutting table, latest first." };
-  if (params.get("sort") === "best_selling") return { kicker: "Best sellers", title: ["Loved", "loudly"], blurb: "The pieces that leave the studio fastest." };
-  if (on("featured")) return { kicker: "Staff picks", title: ["Studio", "favourites"], blurb: "What the people who make the clothes are actually wearing." };
-  if (on("in_stock")) return { kicker: "Ready to ship", title: ["In stock", "now"], blurb: "Everything here can leave the studio today." };
-  return { kicker: "The whole wardrobe", title: ["Shop", "everything"], blurb: "Earth-dyed staples, cut in small runs. Filter by size, colour and price to find yours." };
+  if (on("on_sale")) return { kicker: "Sale", title: ["Marked", "down"], blurb: "Cent Mira pieces at reduced prices." };
+  if (on("new") || params.get("sort") === "newest") return { kicker: "New arrivals", title: ["Just", "landed"], blurb: "The newest Cent Mira pieces, latest first." };
+  if (params.get("sort") === "best_selling") return { kicker: "Best sellers", title: ["Most", "wanted"], blurb: "The pieces our community comes back for." };
+  if (on("featured")) return { kicker: "Featured", title: ["Featured", "pieces"], blurb: "Distinctive pieces from the Cent Mira collection." };
+  if (on("in_stock")) return { kicker: "Ready to ship", title: ["In stock", "now"], blurb: "Pieces available to order right now." };
+  return { kicker: "Free Lifestyle", title: ["The", "collection"], blurb: "Where individuality meets confidence and every piece tells a story. Filter by size, colour and price to find yours." };
 }
 
 function CategoryNav() {

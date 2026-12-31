@@ -89,7 +89,7 @@ export default function Bag() {
               <Icon name="lock" size="sm" /> Secure payment by card, transfer or USSD
             </li>
             <li>
-              <Icon name="return" size="sm" /> 14-day returns on unworn pieces
+              <Icon name="heart" size="sm" /> Personalised care on every order
             </li>
           </ul>
         </aside>

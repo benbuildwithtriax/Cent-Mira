@@ -26,6 +26,7 @@ copy .env.example .env            # macOS/Linux: cp .env.example .env   (default
 
 flask --app wsgi db upgrade       # create the database (SQLite file in instance/)
 flask --app wsgi seed             # load the demo catalogue, customers and order history
+flask --app wsgi load-brand       # or: add only the real Cent Mira pieces (safe on a live store)
 python run.py                     # API on http://127.0.0.1:5000
 
 # 2. Frontend (second terminal)
@@ -94,7 +95,7 @@ app/
   services/          business rules: pricing, bag, orders, inventory, payments, email, image storage
   blueprints/        HTTP routes: auth, products, carts, orders, payments, account, content, admin, web
   seed/              demo catalogue, bundled photography
-  cli.py             create-admin, seed, expire-orders
+  cli.py             create-admin, seed, load-brand, expire-orders
 migrations/          Alembic migrations
 tests/               backend tests, browser-test server
 frontend/

@@ -1,42 +1,46 @@
 /* ==========================================================================
    Cent Mira design tokens
-   Two colour families carry the brand: earthy GREEN and CLAY.
-   Cream is the page, charcoal is the ink. Everything else is derived.
+   The brand's own colours, measured from the founder's artwork:
+     Earthly (green) #40491E   Growth (clay) #8A6231   Cream #FBF3C5
+   Every other shade is a tint or shade of those three.
    ========================================================================== */
 :root {
-  /* --- Green family ------------------------------------------------------ */
-  --forest-950: #111c15;
-  --forest-900: #16241b;
-  --forest-800: #1f3326;
-  --forest-700: #2b4533;
-  --forest-600: #3a5a40;
-  --olive-500: #5f6b3a;
-  --moss-400: #7f8c4e;
-  --sage-300: #a9b595;
-  --sage-200: #c9d2b8;
-  --sage-100: #e1e6d5;
+  /* --- Earthly: the green family (800 is the brand green) ----------------- */
+  --forest-950: #141809;
+  --forest-900: #2a3013;
+  --forest-800: #40491e;
+  --forest-700: #525d27;
+  --forest-600: #66732f;
+  --olive-500: #7b8742;
+  --moss-400: #98a362;
+  --sage-300: #bdc493;
+  --sage-200: #d9ddb6;
+  --sage-100: #ecefd6;
 
-  /* --- Clay family ------------------------------------------------------- */
-  --clay-800: #6f3019;
-  --clay-700: #8a3f25;
-  --clay-600: #a9502f;
-  --clay-500: #c2653d;
-  --clay-400: #d4865f;
-  --clay-300: #e2a888;
-  --clay-200: #eec9b1;
-  --clay-100: #f6e2d3;
+  /* --- Growth: the clay family (600 is the brand clay) -------------------- */
+  --clay-800: #5c411f;
+  --clay-700: #735128;
+  --clay-600: #8a6231;
+  --clay-500: #a67a44;
+  --clay-400: #c19a66;
+  --clay-300: #d9bb91;
+  --clay-200: #ead7b8;
+  --clay-100: #f6ecd8;
 
-  /* --- Supporting neutrals ----------------------------------------------- */
-  --cream-50: #fbf8f1;
-  --cream-100: #f4eee2;
-  --cream-200: #eae1cf;
-  --cream-300: #ddd1ba;
-  --sand-400: #cdb590;
-  --stone-500: #a39a8b;
-  --taupe-600: #776d5f;
-  --taupe-700: #5b5348;
-  --charcoal-800: #2f2d29;
-  --charcoal-900: #1d1c19;
+  /* --- Cream and supporting neutrals (200 is the brand cream) ------------- */
+  --cream-50: #fffdf1;
+  --cream-100: #fdf9e3;
+  --cream-200: #fbf3c5;
+  --cream-300: #efe3ae;
+  --sand-400: #e2d4a5;
+  --stone-500: #a89f7c;
+  --taupe-600: #6d6748;
+  --taupe-700: #4d4a31;
+  --charcoal-800: #2b2e17;
+  --charcoal-900: #1b200c;
+  /* The deep studio teal behind the campaign photography. */
+  --night-900: #06202b;
+  --night-800: #0c3b43;
 
   /* --- Semantic roles ----------------------------------------------------- */
   --bg: var(--cream-100);
@@ -45,8 +49,8 @@
   --ink: var(--charcoal-900);
   --ink-soft: var(--taupe-700);
   --ink-muted: var(--taupe-600);
-  --line: rgba(29, 28, 25, 0.14);
-  --line-strong: rgba(29, 28, 25, 0.32);
+  --line: rgba(27, 32, 12, 0.16);
+  --line-strong: rgba(27, 32, 12, 0.36);
   --brand: var(--forest-800);
   --brand-ink: var(--cream-100);
   --accent: var(--clay-600);
@@ -58,11 +62,11 @@
   --warning-soft: #f3e3bd;
   --danger: #a3372a;
   --danger-soft: #f4d9d2;
-  --focus: var(--clay-500);
+  --focus: var(--clay-600);
 
   /* --- Typography --------------------------------------------------------- */
-  --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "Bricolage Grotesque Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Jost Variable", "Futura", "Century Gothic", "Trebuchet MS", sans-serif;
+  --font-sans: "Jost Variable", "Futura", "Century Gothic", "Trebuchet MS", sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
@@ -75,7 +79,8 @@
   --display-l: clamp(2.7rem, 1.2rem + 6.4vw, 6.5rem);
   --display-xl: clamp(3.3rem, 0.6rem + 11.5vw, 11rem);
 
-  --tracking-label: 0.16em;
+  --tracking-label: 0.18em;
+  --tracking-wide: 0.62em; /* the "F R E E L I F E S T Y L E" signature */
   --leading-tight: 0.95;
   --leading-snug: 1.2;
   --leading-body: 1.6;
@@ -96,12 +101,13 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 10px;
+  --radius-lg: clamp(1.5rem, 4vw, 3.25rem); /* the soft panels of the brand artwork */
   --radius-pill: 999px;
   --radius-arch: 999px 999px 0 0;
 
-  --shadow-sm: 0 1px 2px rgba(22, 36, 27, 0.08);
-  --shadow-md: 0 12px 30px -12px rgba(22, 36, 27, 0.28);
-  --shadow-lg: 0 30px 70px -20px rgba(22, 36, 27, 0.4);
+  --shadow-sm: 0 1px 2px rgba(27, 32, 12, 0.08);
+  --shadow-md: 0 12px 30px -12px rgba(27, 32, 12, 0.28);
+  --shadow-lg: 0 30px 70px -20px rgba(27, 32, 12, 0.4);
 
   /* --- Motion ------------------------------------------------------------- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

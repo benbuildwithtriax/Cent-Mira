@@ -425,6 +425,8 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
   const price = variant?.price ?? product.price;
   const off = discountPercent(price, product.compare_at_price);
   const soldOut = !product.in_stock;
+  // A piece with no sizes set up yet is on show but cannot be ordered.
+  const comingSoon = product.variants.length === 0;
   const saved = wishlist.has(product.id);
   const chart = chartFor(product.size_guide);
 
@@ -472,7 +474,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
     }
   }
 
-  const buttonLabel = soldOut ? "Sold out" : variant && available <= 0 ? "Sold out in this size" : variant ? `Add to bag · ${money(price * quantity)}` : "Select a size";
+  const buttonLabel = comingSoon ? "Coming soon" : soldOut ? "Sold out" : variant && available <= 0 ? "Sold out in this size" : variant ? `Add to bag · ${money(price * quantity)}` : "Select a size";
   const delivery = shipping.data?.methods.filter((method) => !method.is_pickup) || [];
   const pickup = shipping.data?.methods.find((method) => method.is_pickup);
   const threshold = site.store.free_shipping_threshold;
@@ -490,7 +492,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
         />
 
         <div className="pdp__grid">
-          <Gallery images={images} name={product.name} soldOut={soldOut} off={off} />
+          <Gallery images={images} name={product.name} soldOut={soldOut && !comingSoon} off={off} />
 
           <div className="pdp-info">
             <p className="eyebrow">
@@ -572,8 +574,10 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
               <p id="size-help" className="pdp-stock" role="status" aria-live="polite">
                 {prompt && !variant ? (
                   <span className="pdp-stock--warn">Please choose a size first.</span>
+                ) : comingSoon ? (
+                  <span className="muted">This piece is not open for orders yet. Save it to your wishlist, or join the Cent Mira list below for first access.</span>
                 ) : soldOut ? (
-                  <span className="pdp-stock--out">This piece has sold through. Save it to your wishlist to find it again.</span>
+                  <span className="pdp-stock--out">This piece is sold out. Save it to your wishlist to find it again.</span>
                 ) : !variant ? (
                   <span className="muted">Sizes with a line through them are sold out.</span>
                 ) : available <= 0 ? (
@@ -626,7 +630,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
               <li>
                 <Icon name="return" size="sm" />
                 <span>
-                  14-day returns on unworn pieces. <Link to="/help#returns" className="link">How returns work</Link>
+                  Personalised care on every order. <Link to="/help#returns" className="link">Returns &amp; exchanges</Link>
                 </span>
               </li>
               <li>
@@ -701,7 +705,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
                   <p>Delivery options and prices are shown at checkout once you enter your address.</p>
                 )}
                 <p>
-                  Not right? Send it back unworn within 14 days. <Link to="/help#delivery" className="link">Full delivery details</Link>
+                  Not right? Tell us and we will look after it. <Link to="/help#delivery" className="link">Full delivery details</Link>
                 </p>
               </Accordion>
             </div>

@@ -8,7 +8,17 @@ Cent Mira ships with a small library of fashion photographs so the store looks f
 - **Images uploaded in the admin** are validated, re-encoded to WebP at 480, 960 and 1600 px, and stored by the configured driver: `STORAGE_DRIVER=local` (files under `UPLOAD_DIR`, served at `/media/uploads/…`) or `STORAGE_DRIVER=cloudinary`. Only JPEG, PNG and WebP files up to 8 MB are accepted; the file is decoded and re-encoded, so anything that is not a real image is rejected.
 - If an image fails to load, the storefront shows a branded placeholder instead of a broken icon.
 
-## Licence
+## Brand photography and artwork
+
+The real Cent Mira imagery lives in `frontend/public/brand/` and is served at `/brand/…`:
+
+- `logo/wordmark.svg`, `logo/lockup.svg`, `logo/monogram.svg` are traced from the founder's logo artwork. They are drawn in `currentColor`, so the storefront colours them with CSS.
+- `photos/` holds the campaign, lookbook, street and runway photographs supplied by Cent Mira, as WebP at 640, 1200 and 1800 px. `frontend/src/brandPhotos.ts` lists them with their alt text.
+- `og-image.jpg` is the picture shown when a page is shared.
+
+These belong to Cent Mira. The homepage, About page, sign-in screens, footer and the two real pieces (`flask --app wsgi load-brand`) use them. The Unsplash photographs described below are only used by the demo catalogue (`flask --app wsgi seed`), which is for development.
+
+## Licence (demo photographs)
 
 Every bundled photograph was downloaded from [Unsplash](https://unsplash.com) and is used under the [Unsplash License](https://unsplash.com/license), which allows free commercial and non-commercial use without permission. Attribution is not required, but each photographer is credited below. The people shown are models in stock photographs; they have no connection to Cent Mira.
 

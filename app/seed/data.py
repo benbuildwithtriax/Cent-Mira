@@ -1,4 +1,5 @@
-"""Demo catalogue for development. Prices are in naira here and converted to kobo on load.
+"""Demo catalogue for development and automated tests only. None of it is Cent Mira's real range:
+the real pieces are in app/seed/brand.py. Prices are in naira here and converted to kobo on load.
 Image names refer to app/seed/images/manifest.json (see docs/IMAGES.md for credits)."""
 
 COLORS = {
@@ -257,3 +258,11 @@ REVIEWS = [
     (4, "Solid everyday piece", "Does what it says. The colour softened nicely after the first wash."),
     (5, "The colour!", "That clay shade is hard to find anywhere else. Packaging was lovely too."),
 ]
+
+# Store rules and a promotion that exist only in the demo data.
+DEMO_STORE = dict(support_email="hello@centmira.test", free_shipping_threshold=15000000,
+                  pay_on_delivery_enabled=True, pay_on_delivery_states=["Lagos"])
+DEMO_CAMPAIGN = dict(enabled=True, eyebrow="First order", headline="Ten percent off, *on the house.*",
+                     body="New here? Use the code at checkout and take ten percent off your first order.",
+                     cta_label="Start shopping", cta_href="/shop", coupon_code="FIRSTCENT",
+                     image_url="/brand/photos/studio-stand-1200.webp")

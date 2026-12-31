@@ -3,7 +3,8 @@
 1. Builds the storefront into frontend/dist, which the Flask function reads at runtime.
 2. Copies files that never change per request into public/, so Vercel's CDN serves them
    without waking the function. Flask still serves the same paths as a fallback.
-3. On production deployments, brings the database schema up to date.
+3. On production deployments, brings the database schema up to date and, the first time only,
+   adds the real Cent Mira pieces to an otherwise untouched catalogue.
 """
 import importlib.util
 import os
@@ -34,6 +35,7 @@ def publish_static():
     shutil.rmtree(PUBLIC, ignore_errors=True)
     shutil.copytree(FRONTEND / "dist" / "assets", PUBLIC / "assets")
     shutil.copy2(FRONTEND / "dist" / "favicon.svg", PUBLIC / "favicon.svg")
+    shutil.copytree(FRONTEND / "dist" / "brand", PUBLIC / "brand")
     shutil.copytree(ROOT / "app" / "seed" / "images", PUBLIC / "media" / "seed")
 
 
@@ -49,6 +51,8 @@ def migrate_database():
               "         Run them from your machine: flask --app wsgi db upgrade (see docs/DEPLOYMENT.md).")
         return
     run([sys.executable, "-m", "flask", "--app", "wsgi", "db", "upgrade"])
+    # First deploy only: add the real Cent Mira pieces. Later deploys leave the catalogue alone.
+    run([sys.executable, "-m", "flask", "--app", "wsgi", "load-brand", "--once"])
 
 
 if __name__ == "__main__":

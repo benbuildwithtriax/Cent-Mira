@@ -72,6 +72,13 @@ describe("ProductCard", () => {
     expect(screen.getByText("₦40,000")).toBeInTheDocument();
   });
 
+  it("marks a piece with no sizes yet as coming soon, not sold out", () => {
+    show({ in_stock: false, total_available: 0, sizes: [], quick_variants: [], colors: [] });
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.queryByText("Sold out")).not.toBeInTheDocument();
+    expect(screen.queryByText("Quick add")).not.toBeInTheDocument();
+  });
+
   it("marks sold-out products and offers no quick add", () => {
     show({ in_stock: false, total_available: 0 });
     expect(screen.getByText("Sold out")).toBeInTheDocument();
