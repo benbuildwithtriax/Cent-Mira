@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { DETAILS } from "../brand";
+import { photo } from "../brandPhotos";
 import { SIZE_CHARTS_CONFIRMED, SizeGuide, chartFor } from "../components/catalog/SizeGuide";
 import { Icon } from "../components/Icon";
 import { NewsletterForm } from "../components/layout/Footer";
@@ -387,6 +389,34 @@ function Accordion({ title, children, open }: { title: string; children: ReactNo
   );
 }
 
+/** Three quiet close-ups from the workshop and the range, in the brand's own words. */
+function HouseDetails() {
+  return (
+    <section className="pdp-details" aria-labelledby="details-title">
+      <div className="pdp-details__copy">
+        <p className="kicker">Cent Mira, up close</p>
+        <h2 id="details-title" className="display display--m">
+          Every piece represents <em>a journey.</em>
+        </h2>
+        <p className="muted">Close-ups from across the Cent Mira range.</p>
+      </div>
+      <ul className="pdp-details__strip">
+        {DETAILS.map((item) => {
+          const image = photo(item.photo);
+          return (
+            <li key={item.photo}>
+              <figure>
+                <Img image={image} alt={image.alt} ratio="1 / 1" sizes="(min-width: 900px) 17vw, 30vw" />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function RecentlyViewed({ slug }: { slug: string }) {
   const slugs = useMemo(() => recentSlugs().filter((item) => item !== slug).slice(0, 4), [slug]);
   const { data } = useApi<ProductCardData[]>(slugs.length ? `/products?slugs=${slugs.map(encodeURIComponent).join(",")}` : null);
@@ -727,6 +757,8 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
             </div>
           </div>
         </div>
+
+        <HouseDetails />
 
         <Reviews product={product} onChanged={reload} />
 

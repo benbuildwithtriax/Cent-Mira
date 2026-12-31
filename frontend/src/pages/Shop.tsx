@@ -1,4 +1,5 @@
 import { NavLink, useParams, useSearchParams } from "react-router-dom";
+import { photo } from "../brandPhotos";
 import { Listing } from "../components/catalog/Listing";
 import { Img } from "../components/Img";
 import { ButtonLink, Crumbs, ErrorState } from "../components/ui";
@@ -49,6 +50,9 @@ export default function Shop() {
   const [params] = useSearchParams();
   const category = useApi<Category>(slug ? `/categories/${slug}` : null);
   const head = headline(params);
+  // The photograph belongs to the plain shop only: a search or a filtered view gets straight to its results.
+  const plain = !slug && [...params.keys()].length === 0;
+  const lead = photo("tee-held-back-print");
   useTitle(slug ? category.data?.name : `${head.title[0]} ${head.title[1]}`);
 
   if (slug && category.error) {
@@ -73,13 +77,21 @@ export default function Shop() {
           )}
         </header>
       ) : (
-        <header className="shop-head">
-          <Crumbs items={[{ label: "Home", to: "/" }, { label: "Shop" }]} />
-          <p className="eyebrow">{head.kicker}</p>
-          <h1 className="display display--l">
-            {head.title[0]} <em>{head.title[1]}</em>
-          </h1>
-          <p className="lede">{head.blurb}</p>
+        <header className={`shop-head ${plain ? "shop-head--category shop-head--lead" : ""}`}>
+          <div className="shop-head__copy">
+            <Crumbs items={[{ label: "Home", to: "/" }, { label: "Shop" }]} />
+            <p className="eyebrow">{head.kicker}</p>
+            <h1 className="display display--l">
+              {head.title[0]} <em>{head.title[1]}</em>
+            </h1>
+            <p className="lede">{head.blurb}</p>
+          </div>
+          {plain && (
+            <div className="shop-head__visual">
+              <div className="shop-head__disc" aria-hidden="true" />
+              <Img image={lead} alt={lead.alt} arch eager ratio="4 / 5" sizes="(min-width: 900px) 22vw, 40vw" />
+            </div>
+          )}
         </header>
       )}
 

@@ -9,6 +9,7 @@ from app.models import Category, Collection, Product, ProductImage, SiteSetting
 from app.utils.common import slugify
 
 MARKER = "brand_catalogue"  # site_settings key recording that the catalogue was loaded once
+PHOTO_MARKER = "brand_photos_2"  # ... and that the second delivery of photographs was added once
 WIDTHS = ("640", "1200", "1800")
 
 
@@ -18,6 +19,17 @@ def photo_sizes(name, widths=WIDTHS):
 
 def photo_url(name, width="1200"):
     return f"/brand/photos/{name}-{width}.webp"
+
+
+def photo(name, alt):
+    """A photograph from the first delivery (frontend/public/brand/photos)."""
+    return {"url": photo_url(name, "1800"), "sizes": photo_sizes(name), "alt": alt}
+
+
+def library_photo(path, alt, widths=WIDTHS):
+    """A photograph from the library (frontend/public/brand/library), e.g. "studio/tee-held-back-print"."""
+    sizes = {width: f"/brand/library/{path}-{width}.webp" for width in widths}
+    return {"url": sizes[widths[-1]], "sizes": sizes, "alt": alt}
 
 
 COLLECTION = {
@@ -49,8 +61,10 @@ PRODUCTS = [
         "details": [("Colour", "Black"), ("Front", "Cent Mira monogram on the chest"),
                     ("Back", "Cherub and monogram print in a barbed wire frame")],
         "images": [
-            ("look-01-front", "Look 01: black Cent Mira tee with the monogram on the chest, front view"),
-            ("look-01-back", "Look 01: black Cent Mira tee with the cherub and monogram print, back view"),
+            photo("look-01-front", "Look 01: black Cent Mira tee with the monogram on the chest, front view"),
+            photo("look-01-back", "Look 01: black Cent Mira tee with the cherub and monogram print, back view"),
+            library_photo("studio/tee-held-back-print",
+                          "Look 01: the black Cent Mira tee held up to show its back print, with a Cent Mira mailer"),
         ],
     },
     {
@@ -64,7 +78,10 @@ PRODUCTS = [
         ),
         "details": [("Colour", "Ash with black trim"), ("Front", "Cent Mira monogram at the centre of the chest")],
         "images": [
-            ("look-02", "Look 02: ash Cent Mira signature singlet with black trim, front view"),
+            photo("look-02", "Look 02: ash Cent Mira signature singlet with black trim, front view"),
+            library_photo("products/look-02-monogram-detail",
+                          "Look 02, detail: the monogram at the centre of the chest and the black trim at the neck",
+                          widths=("640", "1104")),
         ],
     },
 ]
@@ -108,9 +125,8 @@ def load_brand_catalogue(once=False):
             size_guide="tops", price=spec["price"] * 100, status="active", is_featured=True,
             category=categories[spec["category"]], collections=[collection],
         )
-        for position, (image, alt) in enumerate(spec["images"]):
-            product.images.append(ProductImage(url=photo_url(image, "1800"), sizes=photo_sizes(image), alt=alt,
-                                               position=position))
+        for position, image in enumerate(spec["images"]):
+            product.images.append(ProductImage(position=position, **image))
         db.session.add(product)
         yield f"Added piece: {spec['name']} (no sizes or stock yet)"
 
@@ -118,3 +134,31 @@ def load_brand_catalogue(once=False):
         db.session.add(SiteSetting(key=MARKER, value={"loaded": True}))
     db.session.commit()
     yield "Done. Add sizes and stock for each piece in Admin -> Products to open it for orders."
+
+
+def add_new_brand_photos(once=False):
+    """Give the brand's pieces any photograph listed above that they do not have yet.
+
+    For a store that loaded the catalogue before the newer photographs existed. A photograph is
+    added after the ones already there; nothing is removed, reordered or renamed, and pieces the
+    owner deleted stay deleted. With `once`, it runs a single time, so a photograph the owner
+    later removes in the admin is not put back. Yields progress lines."""
+    if once and db.session.get(SiteSetting, PHOTO_MARKER):
+        yield "New brand photographs were added before; nothing to do."
+        return
+    for spec in PRODUCTS:
+        product = Product.query.filter_by(slug=slugify(spec["name"])).first()
+        if not product:
+            continue
+        have = {image.url for image in product.images}
+        position = max((image.position for image in product.images), default=-1)
+        for image in spec["images"]:
+            if image["url"] in have:
+                continue
+            position += 1
+            product.images.append(ProductImage(position=position, **image))
+            yield f"Added a photograph to {spec['name']}: {image['url']}"
+    if not db.session.get(SiteSetting, PHOTO_MARKER):
+        db.session.add(SiteSetting(key=PHOTO_MARKER, value={"added": True}))
+    db.session.commit()
+    yield "Brand photographs are up to date."

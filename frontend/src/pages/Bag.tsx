@@ -1,5 +1,7 @@
 import { CartLineRow, FreeShippingMeter } from "../components/layout/CartDrawer";
+import { photo } from "../brandPhotos";
 import { Icon } from "../components/Icon";
+import { Img } from "../components/Img";
 import { CouponForm } from "../components/shopping/CouponForm";
 import { Totals } from "../components/shopping/Totals";
 import { ButtonLink, Crumbs, Empty, Loading } from "../components/ui";
@@ -23,7 +25,12 @@ export default function Bag() {
   if (!cart.items.length) {
     return (
       <div className="wrap section">
-        <Empty page title="Your bag is empty" action={<ButtonLink to="/shop">Shop the collection</ButtonLink>}>
+        <Empty
+          page
+          title="Your bag is empty"
+          action={<ButtonLink to="/shop">Shop the collection</ButtonLink>}
+          media={<Img image={photo("paper-bag-planter")} alt="" arch ratio="4 / 5" sizes="220px" />}
+        >
           Nothing in here yet. Find something that feels like you and it will wait for you here.
         </Empty>
       </div>

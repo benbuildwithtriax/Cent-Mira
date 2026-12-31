@@ -58,8 +58,8 @@ function Seal({ text }: { text: string }) {
 function Hero({ data }: { data: HomeData }) {
   const { hero } = data;
   const spot = data.featured[0] || data.new_arrivals[0];
-  const main = photo("campaign-seated");
-  const side = photo("look-01-front");
+  const main = photo("mailers-seated");
+  const side = photo("denim-jacket-front");
   return (
     <section className="bhero" aria-labelledby="hero-title">
       <div className="bhero__pattern" aria-hidden="true" />
@@ -94,7 +94,7 @@ function Hero({ data }: { data: HomeData }) {
             sizes="(min-width: 900px) 38vw, 88vw"
             className="bhero__image"
           />
-          <Img image={side} alt={side.alt} ratio="4 / 5" sizes="(min-width: 900px) 15vw, 34vw" className="bhero__side" />
+          <Img image={side} alt={side.alt} ratio="4 / 5" sizes="(min-width: 900px) 15vw, 34vw" className="bhero__side" eager />
           <Seal text="Wear your story • Live your freedom • " />
           <p className="bhero__vertical signature" aria-hidden="true">
             {SIGNATURE}
@@ -667,10 +667,44 @@ function Voices({ no }: { no: string }) {
   );
 }
 
+/**
+ * One large photograph and one small one, with a single line from the brand's own story.
+ * The only full editorial statement on the page, so it is given room.
+ */
+function Spread({ no }: { no: string }) {
+  const lead = photo("bags-portrait");
+  const small = photo("satin-bags-pair");
+  return (
+    <section className="spread" aria-labelledby="spread-title">
+      <div className="wrap spread__grid">
+        <Reveal className="spread__lead" clip>
+          <Img image={lead} alt={lead.alt} ratio="6 / 7" sizes="(min-width: 900px) 52vw, 92vw" />
+        </Reveal>
+        <div className="spread__side">
+          <Reveal>
+            <p className="kicker">
+              <span className="kicker__no">N°{no}</span> The lifestyle
+            </p>
+            <h2 id="spread-title" className="display display--m spread__title">
+              Every individual has a story <em>worth expressing.</em>
+            </h2>
+          </Reveal>
+          <Reveal as="figure" className="spread__small" delay={140}>
+            <Img image={small} alt={small.alt} ratio="1 / 1" sizes="(min-width: 900px) 18vw, 44vw" />
+            <figcaption>Earthly green and Growth clay: the two Cent Mira colours, carried.</figcaption>
+          </Reveal>
+          <ArrowLink to="/collections">See the collections</ArrowLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Cent Mira ships across the whole country: every state scrolls past. */
 function Nationwide({ states, no }: { states: string[]; no: string }) {
   const half = Math.ceil(states.length / 2);
   const rows = [states.slice(0, half), states.slice(half)];
+  const parcel = photo("singlet-with-mailer");
   return (
     <section className="nation" aria-labelledby="nation-title">
       <div className="wrap nation__head">
@@ -681,6 +715,9 @@ function Nationwide({ states, no }: { states: string[]; no: string }) {
           <h2 id="nation-title" className="display display--l">
             Style without <em>boundaries.</em>
           </h2>
+        </Reveal>
+        <Reveal className="nation__parcel" delay={80} clip>
+          <Img image={parcel} alt={parcel.alt} ratio="4 / 5" sizes="(min-width: 900px) 16vw, 42vw" />
         </Reveal>
         <Reveal className="nation__copy" delay={120}>
           <p>
@@ -709,7 +746,7 @@ function Nationwide({ states, no }: { states: string[]; no: string }) {
 }
 
 function Closing() {
-  const image = photo("campaign-portrait");
+  const image = photo("beanie-portrait");
   return (
     <section className="closing" aria-labelledby="closing-title">
       <div className="wrap closing__grid">
@@ -778,6 +815,7 @@ export default function Home() {
       {total > 4 && <Favourites data={data} no={next()} />}
       {showCategories && <CategoryIndex categories={site.categories} no={next()} />}
       <Voices no={next()} />
+      <Spread no={next()} />
       <Stats />
       {data.reviews.length > 0 && <Reviews data={data} no={next()} />}
       <Nationwide states={site.states} no={next()} />

@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router-dom";
+import { LOOKBOOKS } from "../brand";
+import { photo } from "../brandPhotos";
 import { Listing } from "../components/catalog/Listing";
 import { Img } from "../components/Img";
-import { ButtonLink, Crumbs, ErrorState } from "../components/ui";
+import { ButtonLink, Crumbs, ErrorState, Reveal } from "../components/ui";
 import { useSite } from "../context/site";
 import { plural } from "../lib/format";
 import { useApi, useTitle } from "../lib/hooks";
@@ -17,6 +19,7 @@ export default function Collection() {
 
   if (error) return error.status === 404 ? <NotFound /> : <ErrorState message={error.message} onRetry={reload} />;
   const others = site.collections.filter((item) => item.slug !== slug).slice(0, 4);
+  const lookbook = LOOKBOOKS[slug];
 
   return (
     <>
@@ -38,6 +41,33 @@ export default function Collection() {
           </div>
         </div>
       </header>
+
+      {lookbook && (
+        <section className="wrap lookbook" aria-labelledby="lookbook-title">
+          <div className="lookbook__head">
+            <h2 id="lookbook-title" className="display display--s">
+              {lookbook.title[0]} <em>{lookbook.title[1]}</em>
+            </h2>
+            <p className="muted">{lookbook.note}</p>
+          </div>
+          <ul className="lookbook__strip">
+            {lookbook.photos.map((name, index) => {
+              const image = photo(name);
+              return (
+                <Reveal as="li" key={name} delay={index * 90} className={index === 0 ? "lookbook__lead" : ""}>
+                  <Img
+                    image={image}
+                    alt={image.alt}
+                    ratio="4 / 5"
+                    arch={index === 1}
+                    sizes={index === 0 ? "(min-width: 900px) 30vw, 70vw" : "(min-width: 900px) 20vw, 52vw"}
+                  />
+                </Reveal>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="wrap shop shop--collection">
         <Listing

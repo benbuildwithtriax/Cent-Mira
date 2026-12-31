@@ -384,6 +384,11 @@ hr {
   animation: page-in 520ms var(--ease-out) both;
 }
 
+/* Keeps the footer below the fold while a page's content is still loading, so it does not jump. */
+#main {
+  min-height: 100vh;
+}
+
 @keyframes page-in {
   from {
     opacity: 0;

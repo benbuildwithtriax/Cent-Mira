@@ -13,7 +13,8 @@ Cent Mira ships with a small library of fashion photographs so the store looks f
 The real Cent Mira imagery lives in `frontend/public/brand/` and is served at `/brand/…`:
 
 - `logo/wordmark.svg`, `logo/lockup.svg`, `logo/monogram.svg` are traced from the founder's logo artwork. They are drawn in `currentColor`, so the storefront colours them with CSS.
-- `photos/` holds the campaign, lookbook, street and runway photographs supplied by Cent Mira, as WebP at 640, 1200 and 1800 px. `frontend/src/brandPhotos.ts` lists them with their alt text.
+- `photos/` holds the campaign, lookbook, street and runway photographs supplied by Cent Mira, as WebP at 640, 1200 and 1800 px. `frontend/src/brandPhotos.ts` lists them, and the library below, with their alt text.
+- `library/` holds the photographs chosen from the founder's 195-file drop, by category (editorial, campaign, studio, street, runway, craft, details, packaging, products), as WebP at 640, 1200 and 1800 px with a `manifest.json`. [PHOTOGRAPHY.md](PHOTOGRAPHY.md) records how they were chosen, what was done to each and where each is used.
 - `og-image.jpg` is the picture shown when a page is shared.
 
 These belong to Cent Mira. The homepage, About page, sign-in screens, footer and the two real pieces (`flask --app wsgi load-brand`) use them. The Unsplash photographs described below are only used by the demo catalogue (`flask --app wsgi seed`), which is for development.

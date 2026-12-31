@@ -6,3 +6,8 @@ frontend/test-results
 frontend/playwright-report
 .pytest_cache
 **/__pycache__
+
+# The founder's original photographs and the retouching workspace are not part of the deployed app
+Cent Mira IMGs
+photography
+scripts/photography

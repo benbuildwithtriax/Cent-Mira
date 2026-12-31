@@ -1100,6 +1100,11 @@
   background: linear-gradient(var(--sage-200) 62%, var(--clay-300) 62%);
 }
 
+.empty__media {
+  width: min(52vw, 11rem);
+  margin-bottom: var(--space-3);
+}
+
 .empty p {
   max-width: 38ch;
   color: var(--ink-muted);

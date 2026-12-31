@@ -50,17 +50,42 @@ export const COLOURS = [
   { name: "Earthly", hex: "#40491E" },
 ];
 
+/**
+ * The homepage gallery: studio, street, runway and detail, in an order that alternates
+ * between them. No photograph here is used anywhere else on the homepage.
+ */
 export const GALLERY: { photo: BrandPhotoName; tag: string; shape: "tall" | "wide" | "square" }[] = [
   { photo: "street-crew", tag: "The crew", shape: "tall" },
-  { photo: "studio-crouch", tag: "Studio", shape: "tall" },
-  { photo: "bags", tag: "Carry it", shape: "square" },
+  { photo: "silver-vest-profile", tag: "Studio", shape: "tall" },
+  { photo: "satin-bag-in-hands", tag: "Carry it", shape: "square" },
   { photo: "runway-utility", tag: "Runway", shape: "tall" },
-  { photo: "street-leopard", tag: "Street", shape: "tall" },
-  { photo: "studio-denim-back", tag: "Denim", shape: "tall" },
+  { photo: "terrace-bags", tag: "Street", shape: "tall" },
+  { photo: "denim-hood-back", tag: "Denim", shape: "tall" },
+  { photo: "leather-patch-cherubs", tag: "The label", shape: "square" },
+  { photo: "polo-knit-sunglasses", tag: "Portrait", shape: "tall" },
+  { photo: "night-beanie-satin-bag", tag: "After dark", shape: "tall" },
+  { photo: "studio-crouch", tag: "Studio", shape: "tall" },
   { photo: "tee-back-white", tag: "Back print", shape: "tall" },
-  { photo: "street-duo", tag: "Street", shape: "tall" },
-  { photo: "label-detail", tag: "The label", shape: "square" },
-  { photo: "street-tiedye", tag: "Street", shape: "tall" },
-  { photo: "runway-denim", tag: "Runway", shape: "tall" },
-  { photo: "studio-sweats", tag: "Studio", shape: "tall" },
+];
+
+/**
+ * Photographs that introduce a collection, keyed by the collection's address.
+ * A collection without an entry simply shows its pieces.
+ */
+export const LOOKBOOKS: Record<string, { title: [string, string]; note: string; photos: BrandPhotoName[] }> = {
+  "free-lifestyle": {
+    title: ["From the", "lookbook"],
+    note: "Free Lifestyle, in front of the camera.",
+    photos: ["denim-set-front", "mint-singlet-clay", "brown-denim-jacket", "denim-hood-back"],
+  },
+};
+
+/**
+ * Close-ups shown beneath every product. They come from across the range, not from the product
+ * on the page, and the caption beside them says so.
+ */
+export const DETAILS: { photo: BrandPhotoName; caption: string }[] = [
+  { photo: "sewing-denim", caption: "At the machine" },
+  { photo: "leather-label-denim", caption: "The denim label" },
+  { photo: "leather-patch-cherubs", caption: "The leather patch" },
 ];

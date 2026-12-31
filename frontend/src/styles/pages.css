@@ -18,3 +18,24 @@
 .notfound__code em {
   color: var(--accent);
 }
+
+/* The photograph stands in the middle of the number, in place of the zero. */
+.notfound__visual {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.notfound__visual .media {
+  grid-area: 1 / 1;
+  z-index: 1;
+  width: clamp(5.5rem, 22vw, 14rem);
+}
+
+.notfound__visual .notfound__code {
+  grid-area: 1 / 1;
+}
+
+.notfound__visual .notfound__code em {
+  visibility: hidden;
+}

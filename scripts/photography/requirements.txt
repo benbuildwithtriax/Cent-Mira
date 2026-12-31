@@ -1,0 +1,7 @@
+# Tools for preparing photographs. Not needed to run or deploy the store.
+pillow>=11
+pillow-heif>=0.20
+numpy>=2
+# Only for replace_background.py:
+rembg[cpu]>=2.0.60
+opencv-python-headless>=4.10

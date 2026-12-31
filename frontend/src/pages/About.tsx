@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { COLOURS, MINDSET, SIGNATURE, TAGLINE } from "../brand";
-import { photo } from "../brandPhotos";
+import { photo, type BrandPhotoName } from "../brandPhotos";
 import { Img } from "../components/Img";
 import { Logo, Stripes } from "../components/Logo";
 import { ButtonLink, Crumbs, Reveal } from "../components/ui";
@@ -10,15 +10,26 @@ import { emphasise } from "../lib/text";
 import type { HomeData } from "../lib/types";
 import "../styles/catalog.css";
 
-/** The four things the Cent Mira lifestyle is inspired by, each in the brand's own words. */
-const MINDSETS = [
-  { title: "Freedom", text: MINDSET },
-  { title: "Growth", text: "We believe in becoming more." },
-  { title: "Ambition", text: "We are the dreams we pursue." },
-  { title: "Abundance", text: "Creating a life beyond limitations." },
+/**
+ * The four things the Cent Mira lifestyle is inspired by, each in the brand's own words and each
+ * with one photograph. The sizes alternate (large, small, wide, large) so the page has a rhythm.
+ */
+const MINDSETS: {
+  title: string;
+  text: string;
+  photo: BrandPhotoName;
+  mobile?: BrandPhotoName;
+  inset?: BrandPhotoName;
+  ratio: string;
+  size: "large" | "small" | "wide";
+}[] = [
+  { title: "Freedom", text: MINDSET, photo: "duo-white-wall", ratio: "4 / 5", size: "large" },
+  { title: "Growth", text: "We believe in becoming more.", photo: "sewing-denim", inset: "beanie-stack", ratio: "4 / 5", size: "small" },
+  { title: "Ambition", text: "We are the dreams we pursue.", photo: "denim-set-runway", mobile: "denim-set-runway-tall", ratio: "5 / 4", size: "wide" },
+  { title: "Abundance", text: "Creating a life beyond limitations.", photo: "mailers-reclined", ratio: "4 / 5", size: "large" },
 ];
 
-const FRAMES = (["street-crew", "runway-utility", "studio-denim-back"] as const).map(photo);
+const FRAMES = (["cream-set-paper-bag", "silver-vest-profile", "shacket-courtyard"] as const).map(photo);
 
 export default function About() {
   useTitle("Our story");
@@ -90,24 +101,44 @@ export default function About() {
         </section>
       )}
 
-      <section className="wrap about-process" aria-labelledby="about-process-title">
-        <div className="about-process__head">
+      <section className="wrap story-chapters" aria-labelledby="about-process-title">
+        <div className="story-chapters__head">
           <p className="kicker">A lifestyle inspired by</p>
           <h2 id="about-process-title" className="display display--l">
             Freedom has <em>a style</em>
           </h2>
         </div>
-        <ol className="about-process__steps">
-          {MINDSETS.map((item, index) => (
-            <Reveal as="li" key={item.title} delay={index * 80}>
-              <span className="about-process__no" aria-hidden="true">
-                {index + 1}
-              </span>
-              <h3 className="display display--s">{item.title}</h3>
-              <p>{item.text}</p>
-            </Reveal>
-          ))}
-        </ol>
+
+      <ol className="chapters">
+        {MINDSETS.map((item, index) => {
+          const image = photo(item.photo);
+          const inset = item.inset ? photo(item.inset) : null;
+          return (
+            <li key={item.title} className={`chapter chapter--${item.size} ${index % 2 ? "chapter--flip" : ""}`}>
+              <Reveal className="chapter__visual" clip>
+                <Img
+                  image={image}
+                  mobile={item.mobile ? photo(item.mobile) : undefined}
+                  alt={image.alt}
+                  ratio={item.ratio}
+                  sizes={item.size === "small" ? "(min-width: 900px) 28vw, 70vw" : "(min-width: 900px) 46vw, 92vw"}
+                  className={item.mobile ? "chapter__art" : ""}
+                />
+                {inset && (
+                  <Img image={inset} alt={inset.alt} ratio="3 / 5" sizes="(min-width: 900px) 11vw, 30vw" className="chapter__inset" />
+                )}
+              </Reveal>
+              <Reveal className="chapter__copy" delay={120}>
+                <span className="chapter__no" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="display display--m">{item.title}</h3>
+                <p>{item.text}</p>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ol>
       </section>
 
       <section className="wrap about-edits" aria-labelledby="about-frames-title">

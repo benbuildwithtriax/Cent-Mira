@@ -53,6 +53,8 @@ def migrate_database():
     run([sys.executable, "-m", "flask", "--app", "wsgi", "db", "upgrade"])
     # First deploy only: add the real Cent Mira pieces. Later deploys leave the catalogue alone.
     run([sys.executable, "-m", "flask", "--app", "wsgi", "load-brand", "--once"])
+    # Once only: give those pieces the photographs that arrived after they were first loaded.
+    run([sys.executable, "-m", "flask", "--app", "wsgi", "add-brand-photos", "--once"])
 
 
 if __name__ == "__main__":

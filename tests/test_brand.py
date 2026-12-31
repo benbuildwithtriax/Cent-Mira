@@ -1,7 +1,8 @@
 """The real Cent Mira catalogue and the brand defaults."""
 from app.extensions import db
 from app.models import Product
-from app.seed.brand import PRODUCTS, load_brand_catalogue
+from app.models import ProductImage
+from app.seed.brand import PRODUCTS, add_new_brand_photos, load_brand_catalogue
 from app.services.settings import DEFAULTS
 
 
@@ -17,7 +18,7 @@ def test_brand_catalogue_states_only_what_the_brand_published(app):
             # Sizes and stock are for the owner to enter; none are made up.
             assert product.variants == []
             assert product.status == "active"
-            assert product.images and all(image.url.startswith("/brand/photos/") for image in product.images)
+            assert product.images and all(image.url.startswith("/brand/") for image in product.images)
             assert product.card_dict()["in_stock"] is False
 
 
@@ -36,6 +37,41 @@ def test_brand_catalogue_is_safe_to_run_again(app):
         lines = list(load_brand_catalogue(once=True))
         assert Product.query.count() == len(PRODUCTS) - 1  # a removed piece is not brought back
         assert "loaded before" in lines[0]
+
+
+def test_brand_photographs_point_at_files_that_exist():
+    from pathlib import Path
+
+    public = Path(__file__).resolve().parents[1] / "frontend" / "public"
+    for spec in PRODUCTS:
+        for image in spec["images"]:
+            for url in {image["url"], *image["sizes"].values()}:
+                assert (public / url.lstrip("/")).is_file(), url
+
+
+def test_newer_photographs_reach_a_store_that_was_loaded_earlier(app):
+    with app.app_context():
+        list(load_brand_catalogue())
+        tee = Product.query.filter_by(slug="look-01-black-tee").one()
+        # A store loaded before the newer photographs existed: the tee has only its first two.
+        newest = max(tee.images, key=lambda image: image.position)
+        db.session.delete(newest)
+        tee.images[0].alt = "Edited by the owner"
+        db.session.commit()
+        assert len(tee.images) == 2
+
+        list(add_new_brand_photos(once=True))
+        tee = Product.query.filter_by(slug="look-01-black-tee").one()
+        assert [image.position for image in tee.images] == [0, 1, 2]
+        assert tee.images[0].alt == "Edited by the owner"  # existing photographs are left alone
+        assert tee.images[2].url.startswith("/brand/library/studio/tee-held-back-print")
+
+        # The owner removes it in the admin; a later deploy must not put it back.
+        db.session.delete(tee.images[2])
+        db.session.commit()
+        lines = list(add_new_brand_photos(once=True))
+        assert "added before" in lines[0]
+        assert ProductImage.query.filter_by(product_id=tee.id).count() == 2
 
 
 def test_defaults_are_nationwide_and_claim_nothing_unverified():

@@ -62,6 +62,16 @@ def register_cli(app):
         for line in load_brand_catalogue(once=once):
             click.echo(line)
 
+    @app.cli.command("add-brand-photos")
+    @click.option("--once", is_flag=True, help="Do nothing if the photographs were added before.")
+    def add_brand_photos(once):
+        """Add the newer Cent Mira photographs to the brand's existing pieces. Safe on a live store:
+        it only adds photographs a piece does not have yet and never removes or reorders any."""
+        from app.seed.brand import add_new_brand_photos
+
+        for line in add_new_brand_photos(once=once):
+            click.echo(line)
+
     @app.cli.command("expire-orders")
     def expire_orders():
         """Release stock held by unpaid orders whose payment window has passed (run from cron)."""

@@ -991,6 +991,97 @@ body {
   color: var(--cream-200);
 }
 
+.nation__parcel {
+  width: min(46%, 13rem);
+  justify-self: end;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform: rotate(-3deg);
+}
+
+.nation__parcel .media {
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 900px) {
+  /* The headline keeps its full width; the parcel sits at the far right, after the words. */
+  .nation__head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3.4fr) minmax(0, 1.6fr);
+  }
+
+  .nation__parcel {
+    order: 3;
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Small screens: words first, then the parcel as a quiet aside before the states scroll past. */
+  .nation__parcel {
+    order: 3;
+  }
+}
+
+/* ------------------------------------------------------------------ spread */
+.spread {
+  padding-block: 0 var(--section);
+  --stroke: var(--forest-800);
+}
+
+.spread__grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.spread__lead .media {
+  border-radius: var(--radius-lg);
+}
+
+.spread__side {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  justify-items: start;
+  align-content: center;
+}
+
+.spread__title {
+  margin-top: 0.35em;
+  max-width: 13ch;
+  color: var(--forest-800);
+}
+
+.spread__small {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 1rem 1.25rem;
+  align-items: end;
+  margin: 0;
+}
+
+.spread__small .media {
+  border-radius: var(--radius-md);
+}
+
+.spread__small figcaption {
+  max-width: 22ch;
+  font-size: var(--text-sm);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--clay-700);
+}
+
+@media (min-width: 900px) {
+  .spread__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+  }
+
+  .spread__small {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  }
+}
+
 /* ----------------------------------------------------------------- closing */
 .closing {
   background: var(--night-900);

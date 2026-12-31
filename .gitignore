@@ -40,3 +40,7 @@ frontend/.vite/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Founder's original photographs and review sheets: kept locally, not published
+/Cent Mira IMGs/
+/photography/contact-sheets/

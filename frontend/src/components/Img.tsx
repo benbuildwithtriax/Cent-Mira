@@ -13,15 +13,23 @@ interface Props {
   arch?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** CSS object-position, so the subject stays in frame when the box crops the photo. Defaults to the photo's own focus. */
+  position?: string;
+  /** A different crop of the photograph for small screens (below 700px). */
+  mobile?: ImageData | null;
+}
+
+function widths(sizes: Record<string, string>): string {
+  return Object.entries(sizes)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([width, url]) => `${url} ${width}w`)
+    .join(", ");
 }
 
 /** Seed and uploaded images come in fixed widths named `-480`, `-960`, `-1280`/`-1600`. */
 function srcSetFrom(image?: ImageData | null, src?: string | null): string | undefined {
   if (image?.sizes && Object.keys(image.sizes).length) {
-    return Object.entries(image.sizes)
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([width, url]) => `${url} ${width}w`)
-      .join(", ");
+    return widths(image.sizes);
   }
   const match = src?.match(/^(\/media\/seed\/.+)-(480|960|1280)\.webp$/);
   if (match) return [480, 960, 1280].map((width) => `${match[1]}-${width}.webp ${width}w`).join(", ");
@@ -32,10 +40,11 @@ function srcSetFrom(image?: ImageData | null, src?: string | null): string | und
  * Responsive, lazy image inside a fixed-ratio box (no layout shift).
  * If the file is missing or fails to load, a branded tile is shown instead.
  */
-export function Img({ image, src, alt, sizes = "(min-width: 900px) 33vw, 50vw", ratio, eager, arch, className = "", style }: Props) {
+export function Img({ image, src, alt, sizes = "(min-width: 900px) 33vw, 50vw", ratio, eager, arch, className = "", style, position, mobile }: Props) {
   const url = image?.url || src || "";
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(!url);
+  const focus = position || (image as { focus?: string } | null | undefined)?.focus;
 
   return (
     <div
@@ -47,22 +56,26 @@ export function Img({ image, src, alt, sizes = "(min-width: 900px) 33vw, 50vw", 
           <span aria-hidden="true">cm</span>
         </div>
       ) : (
-        <img
-          src={url}
-          srcSet={srcSetFrom(image, src)}
-          sizes={sizes}
-          alt={alt}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          // React 19 forwards this to the browser as a preload priority hint.
-          fetchPriority={eager ? "high" : "auto"}
-          className={loaded ? "is-loaded" : ""}
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
-          ref={(node) => {
-            if (node?.complete && node.naturalWidth > 0 && !loaded) setLoaded(true);
-          }}
-        />
+        <picture>
+          {mobile && <source media="(max-width: 699px)" srcSet={widths(mobile.sizes)} sizes={sizes} />}
+          <img
+            src={url}
+            srcSet={srcSetFrom(image, src)}
+            sizes={sizes}
+            alt={alt}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            // React 19 forwards this to the browser as a preload priority hint.
+            fetchPriority={eager ? "high" : "auto"}
+            className={loaded ? "is-loaded" : ""}
+            style={focus ? { objectPosition: focus } : undefined}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+            ref={(node) => {
+              if (node?.complete && node.naturalWidth > 0 && !loaded) setLoaded(true);
+            }}
+          />
+        </picture>
       )}
     </div>
   );

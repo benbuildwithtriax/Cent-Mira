@@ -24,9 +24,10 @@ POSITIONING = "Contemporary Nigerian Fashion"
 MONTH = 60 * 60 * 24 * 30
 HERO_PRELOAD = (
     '<link rel="preload" as="image" type="image/webp" fetchpriority="high" '
-    'href="/brand/photos/campaign-seated-1200.webp" '
-    'imagesrcset="/brand/photos/campaign-seated-640.webp 640w, /brand/photos/campaign-seated-1200.webp 1200w, '
-    '/brand/photos/campaign-seated-1800.webp 1800w" imagesizes="(min-width: 900px) 38vw, 88vw">'
+    'href="/brand/library/editorial/mailers-seated-1200.webp" '
+    'imagesrcset="/brand/library/editorial/mailers-seated-640.webp 640w, '
+    '/brand/library/editorial/mailers-seated-1200.webp 1200w, '
+    '/brand/library/editorial/mailers-seated-1800.webp 1800w" imagesizes="(min-width: 900px) 38vw, 88vw">'
 )
 SHARE_IMAGE = "/brand/og-image.jpg"
 
