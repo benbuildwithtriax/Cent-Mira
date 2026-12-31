@@ -4,6 +4,7 @@ import { useSite } from "../../context/site";
 import { api, ApiError } from "../../lib/api";
 import { FIRST_ACCESS, SIGNATURE, TAGLINE } from "../../brand";
 import { emphasise } from "../../lib/text";
+import { EmblemPatch, EmblemPattern } from "../emblem/Emblem";
 import { Icon } from "../Icon";
 import { Logo, Stripes } from "../Logo";
 
@@ -67,13 +68,16 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="site-footer">
-      <div className="site-footer__pattern" aria-hidden="true" />
+      <EmblemPattern />
       <div className="wrap">
         <div className="site-footer__brand">
           <Link to="/" aria-label="Cent Mira — home" className="site-footer__logo">
             <Logo variant="lockup" />
           </Link>
-          <p className="signature">{SIGNATURE}</p>
+          <div className="site-footer__sign">
+            <p className="signature">{SIGNATURE}</p>
+            <EmblemPatch className="site-footer__patch" draw />
+          </div>
         </div>
 
         <div className="site-footer__top">

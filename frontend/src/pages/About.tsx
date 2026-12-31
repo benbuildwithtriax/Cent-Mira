@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { COLOURS, MINDSET, SIGNATURE, TAGLINE } from "../brand";
 import { photo, type BrandPhotoName } from "../brandPhotos";
+import { Emblem, EmblemPatch, Figure } from "../components/emblem/Emblem";
 import { Img } from "../components/Img";
-import { Logo, Stripes } from "../components/Logo";
+import { Stripes } from "../components/Logo";
 import { ButtonLink, Crumbs, Reveal } from "../components/ui";
 import { useSite } from "../context/site";
 import { useApi, useTitle } from "../lib/hooks";
@@ -47,6 +48,7 @@ export default function About() {
         <h1 className="display display--xl about-hero__title">
           {story ? emphasise(story.headline) : <>We are more than <em>what we wear</em></>}
         </h1>
+        <Emblem className="about-hero__emblem" draw />
       </header>
 
       <section className="wrap about-intro">
@@ -79,6 +81,26 @@ export default function About() {
               ))}
             </ul>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="about-emblem" aria-labelledby="about-emblem-title">
+        <div className="wrap about-emblem__grid">
+          <EmblemPatch className="about-emblem__patch" draw label="The Cent Mira emblem on its leather label: three figures around the monogram, with the Cent Mira wordmark beneath" />
+          <div className="about-emblem__copy">
+            <p className="kicker">The emblem</p>
+            <h2 id="about-emblem-title" className="display display--l">
+              Three figures, <em>one sigil</em>
+            </h2>
+            <p>The Cent Mira emblem, as it is pressed into our leather label.</p>
+            <ul className="triptych" aria-hidden="true">
+              {(["left", "top", "right"] as const).map((name) => (
+                <li key={name}>
+                  <Figure name={name} draw />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -175,7 +197,7 @@ export default function About() {
 
       <section className="about-cta">
         <div className="wrap about-cta__inner">
-          <Logo variant="monogram" className="about-cta__mark" />
+          <Emblem className="about-cta__emblem" />
           <h2 className="display display--l">
             Wear your story. <em>Live your freedom.</em>
           </h2>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEven
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { DETAILS } from "../brand";
+import { Emblem, FigureRule } from "../components/emblem/Emblem";
 import { photo } from "../brandPhotos";
 import { SIZE_CHARTS_CONFIRMED, SizeGuide, chartFor } from "../components/catalog/SizeGuide";
 import { Icon } from "../components/Icon";
@@ -394,6 +395,7 @@ function HouseDetails() {
   return (
     <section className="pdp-details" aria-labelledby="details-title">
       <div className="pdp-details__copy">
+        <Emblem className="pdp-details__emblem" draw />
         <p className="kicker">Cent Mira, up close</p>
         <h2 id="details-title" className="display display--m">
           Every piece represents <em>a journey.</em>
@@ -762,6 +764,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
 
         <Reviews product={product} onChanged={reload} />
 
+        {product.related.length > 0 && <FigureRule name="right" className="pdp-rule" />}
         {product.related.length > 0 && (
           <section className="pdp-more" aria-labelledby="related-title">
             <h2 id="related-title" className="display display--m">

@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { LOOKBOOKS } from "../brand";
 import { photo } from "../brandPhotos";
 import { Listing } from "../components/catalog/Listing";
+import { FigureRule, Watermark } from "../components/emblem/Emblem";
 import { Img } from "../components/Img";
 import { ButtonLink, Crumbs, ErrorState, Reveal } from "../components/ui";
 import { useSite } from "../context/site";
@@ -24,6 +25,7 @@ export default function Collection() {
   return (
     <>
       <header className="collection-hero">
+        <Watermark name="top" className="collection-hero__figure" draw />
         <div className="wrap collection-hero__grid">
           <div className="collection-hero__copy">
             <Crumbs items={[{ label: "Home", to: "/" }, { label: "Collections", to: "/collections" }, { label: data?.name || "…" }]} />
@@ -79,6 +81,8 @@ export default function Collection() {
             </ButtonLink>
           }
         />
+
+        <FigureRule name="left" className="shop-rule" />
 
         {others.length > 0 && (
           <nav className="collection-more" aria-labelledby="collection-more-title">

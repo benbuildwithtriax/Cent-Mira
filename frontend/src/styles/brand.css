@@ -224,22 +224,6 @@ body {
   }
 }
 
-.bhero__pattern,
-.stats__pattern,
-.site-footer__pattern {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/brand/photos/pattern-green-1200.webp") center / 46rem auto;
-  opacity: 0.22;
-  pointer-events: none;
-}
-
-.bhero__pattern {
-  -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
-  mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
-}
-
 .bhero__grid {
   display: grid;
   gap: clamp(2.5rem, 6vw, 4rem);
@@ -472,12 +456,6 @@ body {
   paint-order: stroke fill;
 }
 
-.marquee__mark {
-  margin-inline: clamp(1.25rem, 3vw, 2.75rem);
-  font-size: 1.5em;
-  color: var(--forest-800);
-}
-
 /* --------------------------------------------------------------- manifesto */
 .manifesto {
   padding-block: var(--section);
@@ -674,10 +652,6 @@ body {
   background: var(--forest-800);
   color: var(--cream-200);
   overflow: hidden;
-}
-
-.stats__pattern {
-  opacity: 0.3;
 }
 
 .stats__grid {
@@ -1114,11 +1088,6 @@ body {
   align-content: center;
 }
 
-.closing__mark {
-  font-size: clamp(3rem, 7vw, 5rem);
-  color: var(--clay-400);
-}
-
 .closing__title {
   max-width: 14ch;
   font-size: clamp(2.2rem, 1rem + 5vw, 5.2rem);
@@ -1158,12 +1127,6 @@ body {
   color: var(--cream-200);
   --paper: var(--forest-800);
   --stroke: var(--cream-200);
-}
-
-.site-footer__pattern {
-  opacity: 0.16;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
-  mask-image: linear-gradient(180deg, #000, transparent 70%);
 }
 
 .site-footer a:hover {
@@ -1277,11 +1240,6 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--accent-strong);
-}
-
-.about-cta__mark {
-  width: 3.25rem;
-  margin-bottom: 1.5rem;
 }
 
 .about-edits + .about-edits {

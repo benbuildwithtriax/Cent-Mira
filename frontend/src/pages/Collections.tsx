@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Figure } from "../components/emblem/Emblem";
 import { Icon } from "../components/Icon";
 import { Img } from "../components/Img";
 import { Crumbs, Empty, ErrorState, Reveal } from "../components/ui";
@@ -20,6 +21,11 @@ export default function Collections() {
           The <em>edits</em>
         </h1>
         <p className="lede">Every collection carries an identity. Find the one that tells your story.</p>
+        <div className="collections__figures" aria-hidden="true">
+          <Figure name="left" draw />
+          <Figure name="top" draw />
+          <Figure name="right" draw />
+        </div>
       </header>
 
       {error ? (

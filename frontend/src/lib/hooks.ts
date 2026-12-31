@@ -63,7 +63,7 @@ export function useTitle(title: string | null | undefined) {
 }
 
 /** Adds `is-in` to the element the first time it scrolls into view. */
-export function useReveal<T extends HTMLElement>() {
+export function useReveal<T extends Element>() {
   const ref = useRef<T | null>(null);
   useEffect(() => {
     const node = ref.current;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/auth";
 import { useSite } from "../../context/site";
+import { Emblem } from "../emblem/Emblem";
 import { Icon } from "../Icon";
 import { Drawer } from "../ui";
 
@@ -104,6 +105,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
             </li>
           )}
         </ul>
+        <Emblem className="mobile-nav__emblem" />
       </nav>
     </Drawer>
   );

@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { discountPercent, money } from "../lib/format";
 import { useEscape, useLockBodyScroll, useReveal } from "../lib/hooks";
+import { Figure } from "./emblem/Emblem";
 import { Icon } from "./Icon";
 
 /* ------------------------------------------------------------------ buttons */
@@ -264,7 +265,13 @@ export function Empty({ title, children, action, page, media }: {
   const Heading = page ? "h1" : "h2";
   return (
     <div className="empty">
-      {media ? <div className="empty__media">{media}</div> : <div className="empty__mark" aria-hidden="true" />}
+      {media ? (
+        <div className="empty__media">{media}</div>
+      ) : (
+        <div className="empty__mark" aria-hidden="true">
+          <Figure name="right" />
+        </div>
+      )}
       <Heading className="display display--s">{title}</Heading>
       {children && <p>{children}</p>}
       {action}

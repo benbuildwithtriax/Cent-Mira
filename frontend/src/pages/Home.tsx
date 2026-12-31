@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import { Link } from "react-router-dom";
 import { COLLECTION_INTRO, COLOURS, GALLERY, MARQUEE, MINDSET, SIGNATURE, STATS, TAGLINE, VOICES } from "../brand";
 import { photo } from "../brandPhotos";
+import { Emblem, EmblemPattern, FigureRule, Silhouette, Watermark, type FigureName } from "../components/emblem/Emblem";
 import { Icon } from "../components/Icon";
 import { Img } from "../components/Img";
 import { Logo, Stripes } from "../components/Logo";
@@ -15,13 +16,16 @@ import type { Category, HomeData, ProductCardData } from "../lib/types";
 
 export { emphasise };
 
+/** The three figures take turns between the phrases. */
+const TURNS: FigureName[] = ["left", "top", "right"];
+
 function Marquee() {
   const row = (hidden: boolean) => (
     <ul className="marquee__row" aria-hidden={hidden || undefined}>
-      {MARQUEE.map((word) => (
+      {MARQUEE.map((word, index) => (
         <li key={word}>
           {word}
-          <Logo variant="monogram" className="marquee__mark" />
+          <Silhouette name={TURNS[index % 3]} className="marquee__figure" />
         </li>
       ))}
     </ul>
@@ -62,7 +66,7 @@ function Hero({ data }: { data: HomeData }) {
   const side = photo("denim-jacket-front");
   return (
     <section className="bhero" aria-labelledby="hero-title">
-      <div className="bhero__pattern" aria-hidden="true" />
+      <Watermark name="left" className="bhero__figure" draw drift />
       <div className="wrap bhero__grid">
         <div className="bhero__copy">
           <Stripes className="bhero__stripes" />
@@ -233,6 +237,7 @@ function Campaign({ data }: { data: HomeData }) {
 
   return (
     <section className="campaign" aria-labelledby="campaign-title">
+      <Watermark name="right" className="campaign__figure" solid />
       <div className="wrap campaign__grid">
         <Reveal className="campaign__copy">
           <p className="eyebrow campaign__eyebrow">{campaign.eyebrow}</p>
@@ -417,6 +422,7 @@ function Manifesto({ data, no }: { data: HomeData; no: string }) {
   const [first, second = ""] = story.headline.split("*");
   return (
     <section className="manifesto" aria-labelledby="story-title">
+      <Watermark name="top" className="manifesto__figure" draw />
       <div className="wrap manifesto__grid">
         <h2 id="story-title" className="manifesto__panels">
           <Reveal as="div" className="manifesto__panel manifesto__panel--clay">
@@ -550,7 +556,7 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 function Stats() {
   return (
     <section className="stats" aria-label="Cent Mira in numbers">
-      <div className="stats__pattern" aria-hidden="true" />
+      <EmblemPattern />
       <ul className="wrap stats__grid">
         {STATS.map((stat, index) => (
           <Reveal as="li" key={stat.label} delay={index * 90}>
@@ -754,7 +760,7 @@ function Closing() {
           <Img image={image} alt={image.alt} ratio="2 / 3" sizes="(min-width: 900px) 30vw, 80vw" />
         </Reveal>
         <Reveal className="closing__copy" delay={120}>
-          <Logo variant="monogram" className="closing__mark" />
+          <Emblem className="closing__emblem" draw />
           <h2 id="closing-title" className="display closing__title">
             {MINDSET}
           </h2>
@@ -814,6 +820,7 @@ export default function Home() {
       <Campaign data={data} />
       {total > 4 && <Favourites data={data} no={next()} />}
       {showCategories && <CategoryIndex categories={site.categories} no={next()} />}
+      <FigureRule name="top" className="home-rule" />
       <Voices no={next()} />
       <Spread no={next()} />
       <Stats />

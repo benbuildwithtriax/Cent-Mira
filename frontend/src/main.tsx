@@ -10,6 +10,7 @@ import "./styles/layout.css";
 import "./styles/home.css";
 import "./styles/pages.css";
 import "./styles/brand.css";
+import "./styles/emblem.css";
 import App from "./App";
 import { AuthProvider } from "./context/auth";
 import { CartProvider } from "./context/cart";

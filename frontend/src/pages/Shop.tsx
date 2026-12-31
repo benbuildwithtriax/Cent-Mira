@@ -1,6 +1,7 @@
 import { NavLink, useParams, useSearchParams } from "react-router-dom";
 import { photo } from "../brandPhotos";
 import { Listing } from "../components/catalog/Listing";
+import { Figure, FigureRule } from "../components/emblem/Emblem";
 import { Img } from "../components/Img";
 import { ButtonLink, Crumbs, ErrorState } from "../components/ui";
 import { useSite } from "../context/site";
@@ -72,6 +73,7 @@ export default function Shop() {
           {category.data?.image_url && (
             <div className="shop-head__visual" key={category.data.id}>
               <div className="shop-head__disc" aria-hidden="true" />
+              <Figure name="right" className="shop-head__figure" draw />
               <Img src={category.data.image_url} alt="" arch eager ratio="4 / 5" sizes="(min-width: 900px) 22vw, 40vw" />
             </div>
           )}
@@ -89,6 +91,7 @@ export default function Shop() {
           {plain && (
             <div className="shop-head__visual">
               <div className="shop-head__disc" aria-hidden="true" />
+              <Figure name="left" className="shop-head__figure" draw />
               <Img image={lead} alt={lead.alt} arch eager ratio="4 / 5" sizes="(min-width: 900px) 22vw, 40vw" />
             </div>
           )}
@@ -105,6 +108,7 @@ export default function Shop() {
           </ButtonLink>
         }
       />
+      <FigureRule name="top" className="shop-rule" />
     </div>
   );
 }

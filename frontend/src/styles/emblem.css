@@ -1,0 +1,567 @@
+/* ==========================================================================
+   The Cent Mira emblem: three figures, the monogram and the wordmark.
+   Part one is the system (line art, patch, watermark, pattern, rule).
+   Part two is where each piece appears. Loaded after brand.css.
+
+   The line weight is set in the artwork's own units, so a figure shown small
+   asks for a heavier line and a figure shown very large asks for a finer one:
+     --emblem-line   stroke width (10px is the weight of the leather patch)
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ system */
+.figure,
+.sigil,
+.emblem,
+.patch {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Line art that draws itself in. Each piece waits its turn (--step). */
+.emblem-draw .emblem__piece {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.emblem-draw.is-in .emblem__piece {
+  animation: emblem-draw var(--draw, 1700ms) var(--ease-in-out) calc(var(--draw-delay, 0ms) + var(--step, 0) * var(--draw-gap, 520ms)) forwards;
+}
+
+.emblem-draw.is-in .emblem__piece--solid {
+  animation-name: emblem-fade;
+  animation-duration: 900ms;
+}
+
+@keyframes emblem-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes emblem-fade {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* The leather label. */
+.patch {
+  border-radius: 1.4% / 2.1%;
+  filter: drop-shadow(0 1px 0 rgba(20, 24, 9, 0.35)) drop-shadow(0 0.9rem 1.4rem rgba(20, 24, 9, 0.32));
+}
+
+.patch__leather {
+  fill: var(--clay-500);
+}
+
+.patch__grain {
+  fill: #000;
+  opacity: 0.2;
+}
+
+.patch__border {
+  fill: none;
+  stroke: var(--charcoal-900);
+  stroke-width: calc(var(--emblem-line, 10px) * 0.6);
+  opacity: 0.82;
+}
+
+.patch__ink {
+  color: var(--charcoal-900);
+}
+
+.patch__lip {
+  color: var(--clay-200);
+  opacity: 0.42;
+}
+
+/* One large figure behind a section. The section positions and sizes it. */
+.watermark {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  width: var(--wm-size, 20rem);
+  color: var(--wm-color, currentColor);
+  opacity: var(--wm-opacity, 0.14);
+  pointer-events: none;
+  user-select: none;
+  --emblem-line: 4px;
+}
+
+.silhouette {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+
+.watermark--drift {
+  animation: watermark-drift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes watermark-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(1.5%, -2.5%, 0) rotate(1.4deg);
+  }
+}
+
+/* The founder's repeat of figures and monograms, tinted by `color`. */
+.emblem-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: var(--pattern-opacity, 0.16);
+  pointer-events: none;
+  -webkit-mask: url("/brand/emblem/pattern.svg") center top / var(--pattern-size, 58rem) auto;
+  mask: url("/brand/emblem/pattern.svg") center top / var(--pattern-size, 58rem) auto;
+}
+
+/* A hairline with one figure at its centre: a pause between two sections. */
+.figure-rule {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: min(100% - 2 * var(--gutter), 44rem);
+  margin-inline: auto;
+  color: var(--accent);
+  --emblem-line: 13px;
+}
+
+.figure-rule::before,
+.figure-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.figure-rule .figure {
+  flex: none;
+  width: clamp(2rem, 4.5vw, 2.75rem);
+}
+
+/* ------------------------------------------------------------------ header */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.wordmark__sigil {
+  display: none;
+  width: 1.05em;
+  --emblem-line: 24px;
+  --draw: 1400ms;
+}
+
+@media (min-width: 560px) {
+  .wordmark__sigil {
+    display: block;
+  }
+
+  .wordmark__sigil + .logo {
+    padding-left: 0.7em;
+    border-left: 1px solid var(--line-strong);
+    box-sizing: content-box;
+  }
+}
+
+.mobile-nav__emblem {
+  width: min(62%, 13rem);
+  margin: var(--space-7) auto var(--space-4);
+  color: var(--clay-600);
+  opacity: 0.75;
+  --emblem-line: 12px;
+}
+
+/* -------------------------------------------------------------------- home */
+/* Hero: the first figure, alone, drawn in above the photographs. */
+.bhero__figure {
+  top: clamp(0.75rem, 3vw, 1.5rem);
+  right: 6%;
+  z-index: -1;
+  --wm-size: clamp(5.5rem, 24vw, 8rem);
+  --wm-color: var(--clay-400);
+  --wm-opacity: 0.7;
+  --emblem-line: 7px;
+  --draw: 2600ms;
+  --draw-delay: 500ms;
+}
+
+@media (min-width: 900px) {
+  .bhero__figure {
+    top: 1.25rem;
+    right: 4.5%;
+    --wm-size: clamp(8.5rem, 11.5vw, 12rem);
+    --emblem-line: 6px;
+  }
+}
+
+/* Marquee: the three figures take turns between the phrases. */
+.marquee__figure {
+  flex: none;
+  height: 1.7em;
+  margin-inline: clamp(1.25rem, 3vw, 2.75rem);
+  color: var(--forest-800);
+  vertical-align: middle;
+}
+
+/* Story: the second figure, at the edge of the page. */
+.manifesto {
+  position: relative;
+  overflow: hidden;
+}
+
+.manifesto__grid {
+  position: relative;
+  z-index: 1;
+}
+
+.manifesto__figure {
+  right: clamp(-2.5rem, 1.5vw, 2rem);
+  bottom: -1.5rem;
+  --wm-size: clamp(10rem, 19vw, 17rem);
+  --wm-color: var(--clay-600);
+  --wm-opacity: 0.22;
+  --draw: 2600ms;
+}
+
+/* Campaign: the third figure, pressed into the clay. */
+.campaign__figure {
+  left: 34%;
+  bottom: -14%;
+  --wm-size: clamp(14rem, 30vw, 26rem);
+  --wm-color: var(--clay-700);
+  --wm-opacity: 0.6;
+}
+
+.campaign__grid {
+  position: relative;
+  z-index: 1;
+}
+
+.stats .emblem-pattern {
+  color: var(--clay-400);
+  --pattern-opacity: 0.2;
+  --pattern-size: clamp(30rem, 62vw, 46rem);
+}
+
+.home-rule {
+  padding-block: clamp(0.5rem, 2vw, 1.5rem) 0;
+}
+
+/* Closing: the three figures, the monogram and the wordmark arrive together at last. */
+.closing__emblem {
+  width: clamp(12rem, 24vw, 19rem);
+  color: var(--clay-400);
+  --emblem-line: 8px;
+}
+
+/* ------------------------------------------------------------------ footer */
+.site-footer .emblem-pattern {
+  color: var(--clay-400);
+  --pattern-opacity: 0.075;
+  -webkit-mask-image: url("/brand/emblem/pattern.svg"), linear-gradient(180deg, #000, transparent 60%);
+  mask-image: url("/brand/emblem/pattern.svg"), linear-gradient(180deg, #000, transparent 60%);
+  -webkit-mask-size: var(--pattern-size, 58rem) auto, 100% 100%;
+  mask-size: var(--pattern-size, 58rem) auto, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.site-footer__sign {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.site-footer__patch {
+  flex: none;
+  width: clamp(10rem, 17vw, 14.5rem);
+  rotate: -2.5deg;
+  --emblem-line: 15px;
+  transition: rotate var(--dur-slow) var(--ease-out);
+}
+
+.site-footer__patch:hover {
+  rotate: 0deg;
+}
+
+/* ------------------------------------------------------- shop & collections */
+.shop-head__figure {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .shop-head__figure {
+    position: absolute;
+    right: 104%;
+    bottom: 2%;
+    display: block;
+    width: clamp(4.5rem, 7vw, 6.5rem);
+    color: var(--accent);
+    --emblem-line: 8px;
+    --draw-delay: 400ms;
+  }
+}
+
+.shop-rule {
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+
+.collections .shop-head {
+  position: relative;
+}
+
+.collections__figures {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-top: 0.75rem;
+  color: var(--accent);
+  --emblem-line: 10px;
+  --draw: 1500ms;
+}
+
+.collections__figures .figure {
+  width: clamp(2.6rem, 6vw, 4.25rem);
+}
+
+.collections__figures .figure:nth-child(2) {
+  --draw-delay: 350ms;
+}
+
+.collections__figures .figure:nth-child(3) {
+  --draw-delay: 700ms;
+}
+
+@media (min-width: 900px) {
+  .collections__figures {
+    position: absolute;
+    right: 0;
+    bottom: clamp(1.5rem, 3vw, 2.5rem);
+    margin: 0;
+  }
+}
+
+.collection-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.collection-hero__grid {
+  position: relative;
+  z-index: 1;
+}
+
+.collection-hero__figure {
+  display: none;
+  --wm-color: var(--clay-400);
+  --wm-opacity: 0.26;
+  --draw: 2600ms;
+}
+
+@media (min-width: 900px) {
+  .collection-hero__figure {
+    display: block;
+    left: 45%;
+    bottom: -34%;
+    --wm-size: clamp(14rem, 22vw, 20rem);
+  }
+}
+
+/* ----------------------------------------------------------------- product */
+.pdp-details__emblem {
+  width: clamp(6.5rem, 12vw, 8.5rem);
+  margin-bottom: 0.5rem;
+  color: var(--accent-strong);
+  --emblem-line: 11px;
+}
+
+.pdp-rule {
+  margin-top: var(--section);
+}
+
+.pdp-rule + .pdp-more {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+/* ---------------------------------------------------------------- our story */
+.about-hero {
+  position: relative;
+}
+
+.about-hero__emblem {
+  width: min(78%, 20rem);
+  margin-top: clamp(1.5rem, 5vw, 3rem);
+  color: var(--forest-800);
+  --emblem-line: 7px;
+  --draw: 2000ms;
+  --draw-gap: 650ms;
+  --draw-delay: 300ms;
+}
+
+@media (min-width: 900px) {
+  .about-hero__emblem {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(1rem, 2vw, 2rem);
+    width: clamp(13rem, 21vw, 20rem);
+    margin: 0;
+  }
+}
+
+.about-emblem {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--section);
+  padding-block: var(--section);
+  background: var(--forest-800);
+  color: var(--cream-100);
+  overflow: hidden;
+}
+
+.about-emblem__grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.about-emblem__patch {
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  rotate: -1.5deg;
+  --draw-gap: 600ms;
+}
+
+.about-emblem__copy {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}
+
+.about-emblem__copy .kicker {
+  color: var(--clay-300);
+}
+
+.about-emblem__copy h2 em {
+  color: var(--clay-400);
+}
+
+.about-emblem__copy p {
+  max-width: 34ch;
+  color: var(--sage-200);
+}
+
+.triptych {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.5vw, 1rem);
+  width: 100%;
+  max-width: 30rem;
+  margin-top: 0.75rem;
+}
+
+.triptych li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4.2;
+  padding: 16% 14% 12%;
+  border: 1px solid rgba(251, 243, 197, 0.28);
+  border-radius: var(--radius-arch);
+  color: var(--clay-300);
+  --emblem-line: 9px;
+  --draw: 2000ms;
+}
+
+.triptych li:nth-child(2) {
+  --draw-delay: 450ms;
+}
+
+.triptych li:nth-child(3) {
+  --draw-delay: 900ms;
+}
+
+.triptych .figure {
+  max-height: 100%;
+}
+
+@media (min-width: 900px) {
+  .about-emblem__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.about-values {
+  position: relative;
+  overflow: hidden;
+}
+
+.about-emblem + .about-values {
+  margin-top: 0;
+  border-top: 1px solid rgba(251, 243, 197, 0.16);
+}
+
+.about-values > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.about-cta__emblem {
+  width: clamp(8.5rem, 16vw, 12rem);
+  margin-bottom: 0.5rem;
+  color: var(--forest-950);
+  --emblem-line: 10px;
+}
+
+/* -------------------------------------------------------------- empty state */
+.empty__mark {
+  display: grid;
+  place-items: center;
+  padding: 1.1rem 0.9rem 0.8rem;
+  color: var(--forest-800);
+  --emblem-line: 12px;
+}
+
+/* ------------------------------------------------------------------- motion */
+@media (prefers-reduced-motion: reduce) {
+  .emblem-draw .emblem__piece,
+  .emblem-draw.is-in .emblem__piece {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    animation: none;
+  }
+
+  .watermark--drift {
+    animation: none;
+  }
+
+  .site-footer__patch {
+    transition: none;
+  }
+}

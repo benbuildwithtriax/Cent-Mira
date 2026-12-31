@@ -1,3 +1,4 @@
+import { Sigil } from "../emblem/Emblem";
 import { Logo } from "../Logo";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -34,6 +35,7 @@ function Announcement() {
 export function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
     <Link to="/" className="wordmark" aria-label="Cent Mira — home" onClick={onClick}>
+      <Sigil className="wordmark__sigil" draw />
       <Logo variant="wordmark" />
     </Link>
   );
