@@ -8,7 +8,7 @@ from app.blueprints.content import content_bp
 from app.blueprints.products.routes import CARD_LOAD, collection_counts
 from app.extensions import db, limiter
 from app.models import Category, Collection, NewsletterSubscriber, Order, OrderItem, Product, Review
-from app.services.settings import NIGERIAN_STATES, all_settings
+from app.services.settings import NIGERIAN_STATES, all_settings, public_store
 from app.utils.api import json_body, ok
 from app.utils.common import utcnow
 from app.utils.validation import V
@@ -28,13 +28,15 @@ def site():
     categories = Category.query.filter_by(is_active=True).order_by(Category.position, Category.name).all()
     collections = Collection.query.filter_by(is_active=True).order_by(Collection.position, Collection.name).all()
     return ok({
-        "store": settings["store"],
+        "store": public_store(),
         "announcement": settings["announcement"],
         "categories": [c.to_dict() for c in categories],
         "collections": [c.to_dict() for c in collections],
         "states": NIGERIAN_STATES,
         "payment_provider": current_app.config["PAYMENT_PROVIDER"],
         "currency": "NGN",
+        # Lets the storefront avoid promising emails that cannot be sent yet.
+        "email_enabled": bool(current_app.config.get("SMTP_HOST")) and not current_app.config.get("MAIL_SUPPRESS"),
     })
 
 

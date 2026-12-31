@@ -114,6 +114,8 @@ export function Listing({ category, collection, emptyAction }: Props) {
   const pages = products.meta?.pages ?? 1;
   const items = products.data;
   const first = (page - 1) * PER_PAGE + 1;
+  // A handful of pieces needs no filters or sorting: show them large, like a lookbook page.
+  const boutique = chips.length === 0 && !q && sort === "featured" && !!items && total > 0 && total <= 4;
 
   // A page number beyond the last page (stale link, filters narrowed) falls back to page one.
   useEffect(() => {
@@ -137,9 +139,9 @@ export function Listing({ category, collection, emptyAction }: Props) {
   );
 
   return (
-    <div className="shop-listing" ref={top}>
+    <div className={`shop-listing ${boutique ? "shop-listing--boutique" : ""}`} ref={top}>
       <div className="shop-bar">
-        <button type="button" className="shop-bar__filter hide-desktop" onClick={() => setDrawer(true)} aria-haspopup="dialog">
+        <button type="button" className="shop-bar__filter hide-desktop" hidden={boutique} onClick={() => setDrawer(true)} aria-haspopup="dialog">
           <Icon name="filter" size="sm" /> Filter
           {chips.length > 0 && <span className="shop-bar__badge">{chips.length}</span>}
         </button>
@@ -152,7 +154,7 @@ export function Listing({ category, collection, emptyAction }: Props) {
                 ? `${first}–${Math.min(first + PER_PAGE - 1, total)} of ${plural(total, "piece")}`
                 : plural(total, "piece")}
         </p>
-        <label className="shop-bar__sort">
+        <label className="shop-bar__sort" hidden={boutique}>
           <span className="label muted">Sort</span>
           <select value={sort} onChange={(event) => update({ sort: event.target.value === "featured" ? null : event.target.value })}>
             {SORTS.map((item) => (
@@ -183,11 +185,12 @@ export function Listing({ category, collection, emptyAction }: Props) {
       )}
 
       <div className="shop-layout">
-        <aside className="shop-side hide-mobile" aria-label="Filters">
+        <aside className="shop-side hide-mobile" aria-label="Filters" hidden={boutique}>
           {filters("side")}
         </aside>
 
         <div className="shop-results" aria-busy={products.loading}>
+          <h2 className="sr-only">Pieces</h2>
           {products.error ? (
             <ErrorState message={products.error.message} onRetry={products.reload} />
           ) : !items ? (
@@ -210,18 +213,18 @@ export function Listing({ category, collection, emptyAction }: Props) {
               }
             >
               {chips.length > 0
-                ? "Try removing a filter or two — the right piece might be one size or colour away."
-                : "Try a different word, or browse the full wardrobe."}
+                ? "Take off a filter or two. The right piece might be one size or colour away."
+                : "Try a different word, or browse the whole collection."}
             </Empty>
           ) : (
             <>
-              <div className={`product-grid shop-grid ${products.loading ? "is-busy" : ""}`}>
+              <div className={`product-grid shop-grid ${products.loading ? "is-busy" : ""}`} data-count={boutique ? items.length : undefined}>
                 {items.map((product, index) => (
                   <ProductCard
                     key={product.id}
                     product={product}
                     eager={index < 3}
-                    sizes="(min-width: 1100px) 26vw, (min-width: 700px) 33vw, 50vw"
+                    sizes={boutique ? "(min-width: 700px) 40vw, 50vw" : "(min-width: 1100px) 26vw, (min-width: 700px) 33vw, 50vw"}
                   />
                 ))}
               </div>

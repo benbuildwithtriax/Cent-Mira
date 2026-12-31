@@ -281,6 +281,8 @@ export interface SiteData {
   collections: Collection[];
   states: string[];
   payment_provider: string;
+  /** False until outgoing email is configured: no order or password emails are sent. */
+  email_enabled?: boolean;
   currency: string;
 }
 

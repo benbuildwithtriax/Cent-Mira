@@ -23,7 +23,7 @@ export default function Bag() {
   if (!cart.items.length) {
     return (
       <div className="wrap section">
-        <Empty title="Your bag is empty" action={<ButtonLink to="/shop?sort=newest">Shop new arrivals</ButtonLink>}>
+        <Empty page title="Your bag is empty" action={<ButtonLink to="/shop">Shop the collection</ButtonLink>}>
           Nothing in here yet. Find something that feels like you and it will wait for you here.
         </Empty>
       </div>

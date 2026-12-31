@@ -81,7 +81,7 @@ export default function CheckoutCallback() {
             <span className="spinner" />
           </div>
           <h1 className="display display--m">Confirming your payment</h1>
-          <p className="lede">We are checking with the payment provider. This usually takes a few seconds — please keep this page open.</p>
+          <p className="lede">We are checking with the payment provider. This usually takes a few seconds. Please keep this page open.</p>
         </>
       )}
 
@@ -107,8 +107,8 @@ export default function CheckoutCallback() {
           </div>
           <h1 className="display display--m">Payment did not go through</h1>
           <p className="lede">
-            No money was taken for this attempt. Your order is saved and your items are still held for a short while — you can try
-            again from the order page.
+            No money was taken for this attempt. Your order is saved and your items are still held for a short while, so you can
+            try again from the order page.
           </p>
           {orderLink && <ButtonLink to={orderLink}>Try paying again</ButtonLink>}
         </>

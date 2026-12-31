@@ -98,7 +98,7 @@ def test_server_rendered_seo_tags(app, api, catalog, tmp_path):
     app.config["FRONTEND_DIST"] = str(tmp_path)
     page = api.client.get("/products/field-jacket")
     html = page.get_data(as_text=True)
-    assert page.status_code == 200 and "<title>Field Jacket — Cent Mira</title>" in html
+    assert page.status_code == 200 and "<title>Field Jacket | Cent Mira</title>" in html
     assert 'property="og:type" content="product"' in html and '"@type": "Product"' in html
     assert '"price": "50000.00"' in html and "InStock" in html
     assert api.client.get("/products/secret-draft").status_code == 404

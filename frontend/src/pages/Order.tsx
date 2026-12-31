@@ -10,6 +10,7 @@ import { useToast } from "../context/toast";
 import { api, ApiError, query } from "../lib/api";
 import { FULFILMENT_STATUS_LABEL, formatDate, formatDateTime, money, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from "../lib/format";
 import { useApi, useTitle } from "../lib/hooks";
+import { useSite } from "../context/site";
 import type { Order as OrderData, PaymentStart } from "../lib/types";
 import "../styles/shopping.css";
 
@@ -66,6 +67,7 @@ export default function Order() {
   const [now, setNow] = useState(() => Date.now());
 
   useTitle(order ? `Order ${order.number}` : "Your order");
+  const { site } = useSite();
 
   // Tick the reservation countdown while an order is waiting for payment.
   const waiting = Boolean(order?.can_pay && order.reserved_until);
@@ -203,7 +205,7 @@ export default function Order() {
         )}
         {flash.justPaid && order.payment_status === "paid" && (
           <p className="alert alert--success" role="status">
-            Payment received — your order is confirmed. We will email you when it ships.
+            Payment received. Your order is confirmed{site.email_enabled ? ", and we will email you when it ships" : ", and every update will show on this page"}.
           </p>
         )}
         {flash.justPlaced && order.payment_method === "pay_on_delivery" && !cancelled && (
@@ -246,7 +248,7 @@ export default function Order() {
         )}
         {!user && token && (
           <p className="order__guest muted">
-            <Icon name="lock" size="sm" /> This private link is the key to your order — keep it safe. You can also find the order
+            <Icon name="lock" size="sm" /> This private link is the key to your order, so keep it safe. You can also find the order
             again with its number and your email on the <Link to="/track-order" className="link">tracking page</Link>.
           </p>
         )}

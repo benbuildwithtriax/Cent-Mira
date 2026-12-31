@@ -9,7 +9,7 @@ export default function NotFound() {
         4<em>0</em>4
       </p>
       <h1 className="display display--m">This page has wandered off.</h1>
-      <p className="lede">The link may be old, or the piece may have sold through. The rest of the wardrobe is still here.</p>
+      <p className="lede">The link may be old, or the piece may have moved on. The collection is still right here.</p>
       <div className="cluster" style={{ justifyContent: "center", marginTop: "2rem" }}>
         <ButtonLink to="/shop">Shop everything</ButtonLink>
         <ButtonLink to="/" variant="ghost">

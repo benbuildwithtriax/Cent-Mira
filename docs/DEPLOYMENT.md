@@ -155,3 +155,19 @@ These could not be verified without a hosting account, so check them deliberatel
 **Logs.** The service logs requests and application events to standard output; read them in the host's log viewer. Set `LOG_LEVEL=DEBUG` temporarily to see more.
 
 **Rotating secrets.** Changing `JWT_SECRET_KEY` signs everyone out. Changing `PAYSTACK_SECRET_KEY` takes effect on the next start.
+
+## Before taking orders: store details the owner must supply
+
+The storefront never shows information it cannot stand behind, so several things stay hidden or neutral until they are entered in the admin:
+
+| What | Where | Until then |
+| --- | --- | --- |
+| Sizes and stock for each piece | Admin → Products | The piece shows as "Coming soon" with a first-access sign-up instead of an Add to bag button. |
+| Delivery methods and prices (cover every state you serve) | Admin → Delivery | Checkout cannot be completed, and free-delivery and pay-on-delivery messages are hidden. |
+| Real contact email, phone and Instagram | Admin → Storefront → Store | Placeholder values (addresses ending `.example` or `.test`, numbers like `+234 800 000 0000`, a bare `instagram.com` link) are not shown to customers. |
+| Outgoing email (`SMTP_*` variables) | Hosting environment | No order or password-reset emails are sent; the site says so instead of promising them. |
+| Size measurements | `frontend/src/components/catalog/SizeGuide.tsx` | The charts are hidden. Enter Cent Mira's real measurements and set `SIZE_CHARTS_CONFIRMED` to `true`. |
+
+## Search engines
+
+Public pages (home, shop, categories, collections, products, About, Help) are sent with their real content in the first response, plus titles, descriptions, canonical links, Open Graph tags and structured data (Organization, WebSite, Product with Offer, BreadcrumbList). `/sitemap.xml` lists them; `/robots.txt` keeps account, bag, checkout and admin pages out. Set `PUBLIC_URL` to the final domain so these links are correct, then submit the sitemap in Google Search Console.

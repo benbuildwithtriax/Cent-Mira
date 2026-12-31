@@ -85,5 +85,44 @@ def set_setting(key, value):
         db.session.add(SiteSetting(key=key, value=value))
 
 
+PLACEHOLDER_EMAIL_DOMAINS = (".example", ".test", ".invalid", ".local", "@example.com", "@example.org")
+
+
+def _real_email(value):
+    value = (value or "").strip()
+    return value if value and not value.lower().endswith(PLACEHOLDER_EMAIL_DOMAINS) else ""
+
+
+def _real_phone(value):
+    """A number such as +234 800 000 0000 is a form-filler, not somewhere a customer can call."""
+    value = (value or "").strip()
+    digits = "".join(ch for ch in value if ch.isdigit())
+    return value if len(digits) >= 10 and digits[-7:] != "0000000" else ""
+
+
+def _real_profile(value):
+    """A social link must name an account; a bare https://instagram.com/ leads nowhere."""
+    value = (value or "").strip()
+    path = value.split("://", 1)[-1].partition("/")[2].strip("/")
+    return value if value.startswith("http") and path else ""
+
+
+def public_store():
+    """Store settings as customers should see them. Contact details that are plainly placeholders
+    are blanked, so the storefront never invites anyone to write to an address that does not exist.
+    Administrators still see and edit the stored values."""
+    store = get_setting("store")
+    store["support_email"] = _real_email(store.get("support_email"))
+    store["support_phone"] = _real_phone(store.get("support_phone"))
+    store["instagram"] = _real_profile(store.get("instagram"))
+    # Free delivery and pay on delivery mean nothing until a delivery method exists to apply them to.
+    from app.models import ShippingMethod
+
+    if not db.session.query(ShippingMethod.id).filter_by(is_active=True).first():
+        store["free_shipping_threshold"] = 0
+        store["pay_on_delivery_enabled"] = False
+    return store
+
+
 def all_settings():
     return {key: get_setting(key) for key in PUBLIC_KEYS}

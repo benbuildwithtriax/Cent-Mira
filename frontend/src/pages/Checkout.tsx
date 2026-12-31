@@ -363,7 +363,7 @@ export default function Checkout() {
               </p>
             ) : methods.length === 0 ? (
               <p className="alert alert--warning" role="alert">
-                We do not deliver to {address.state} yet. Please choose another address or contact us.
+                Delivery options for {address.state} are not available online just yet. Please check back soon.
               </p>
             ) : (
               <fieldset className="co-options" data-field="shipping_method_id" tabIndex={-1}>
@@ -432,7 +432,7 @@ export default function Checkout() {
                   />
                   <span className="co-option__body">
                     <span className="co-option__title">Pay on delivery</span>
-                    <span className="co-option__text">Pay the rider by transfer or POS when your order arrives.</span>
+                    <span className="co-option__text">Pay when your order arrives.</span>
                   </span>
                 </label>
               )}
@@ -515,9 +515,9 @@ export default function Checkout() {
             )}
             <p className="co-summary__fine">
               {selectedMethod?.eta ? `${selectedMethod.name}: ${selectedMethod.eta}. ` : ""}
-              By placing this order you agree to our{" "}
+              Something not right when it arrives?{" "}
               <Link to="/help#returns" className="link">
-                returns policy
+                See how returns work
               </Link>
               .
             </p>

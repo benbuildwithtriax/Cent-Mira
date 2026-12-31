@@ -45,16 +45,16 @@ def send_order_confirmation(order):
     )
     paid = "Payment received." if order.payment_status == "paid" else "Payment is due on delivery."
     body = (
-        f"Hi {order.customer_name},\n\nThank you — order {order.number} is confirmed. {paid}\n\n{lines}\n\n"
+        f"Hi {order.customer_name},\n\nThank you. Order {order.number} is confirmed. {paid}\n\n{lines}\n\n"
         f"Subtotal: {naira(order.subtotal)}\nDiscount: -{naira(order.discount_total)}\n"
         f"Delivery ({order.shipping_method_name}): {naira(order.shipping_total)}\nTotal: {naira(order.total)}\n\n"
-        f"Track your order: {order_url(order)}\n\nCent Mira"
+        f"Track your order: {order_url(order)}\n\nCent Mira\nWear your story. Live your freedom."
     )
     send_email(order.email, f"Your Cent Mira order {order.number}", body)
 
 
 def send_order_update(order, headline):
-    body = f"Hi {order.customer_name},\n\n{headline}\n\nFollow your order: {order_url(order)}\n\nCent Mira"
+    body = f"Hi {order.customer_name},\n\n{headline}\n\nFollow your order: {order_url(order)}\n\nCent Mira\nWear your story. Live your freedom."
     send_email(order.email, f"Update on your Cent Mira order {order.number}", body)
 
 
@@ -62,6 +62,6 @@ def send_password_reset(user, token):
     link = f"{current_app.config['PUBLIC_URL']}/reset-password?token={token}"
     body = (
         f"Hi {user.name},\n\nUse the link below to choose a new password. It expires in 60 minutes and can be "
-        f"used once.\n\n{link}\n\nIf you did not ask for this, you can ignore this email.\n\nCent Mira"
+        f"used once.\n\n{link}\n\nIf you did not ask for this, you can ignore this email.\n\nCent Mira\nWear your story. Live your freedom."
     )
     send_email(user.email, "Reset your Cent Mira password", body)

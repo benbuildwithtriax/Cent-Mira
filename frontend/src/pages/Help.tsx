@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { SIZE_CHARTS, SizeTable } from "../components/catalog/SizeGuide";
+import { SIZE_CHARTS, SIZE_CHARTS_CONFIRMED, SizeTable } from "../components/catalog/SizeGuide";
 import { Icon } from "../components/Icon";
 import { Crumbs, ErrorState } from "../components/ui";
 import { useSite } from "../context/site";
@@ -9,11 +9,19 @@ import type { ShippingMethod } from "../lib/types";
 import "../styles/catalog.css";
 
 const SECTIONS = [
+  { id: "ordering", label: "How to order" },
   { id: "delivery", label: "Delivery" },
   { id: "returns", label: "Returns & exchanges" },
   { id: "sizing", label: "Sizing" },
   { id: "faq", label: "Questions" },
   { id: "contact", label: "Contact" },
+];
+
+const STEPS = [
+  { title: "Choose your piece", text: "Pick your size on the product page and add it to your bag. Stock is shown as it stands, so what you see is what is available." },
+  { title: "Tell us where", text: "Enter a delivery address anywhere in Nigeria. The delivery options and the exact cost for your state appear before you pay." },
+  { title: "Pay securely", text: "Pay by card, bank transfer or USSD through Paystack. Your order is only confirmed once the payment itself has been confirmed." },
+  { title: "Follow it home", text: "You get an order number straight away. Use it with your email to track the order at any time, with or without an account." },
 ];
 
 function areas(method: ShippingMethod): string {
@@ -80,7 +88,7 @@ export default function Help() {
         <h1 className="display display--l">
           Good to <em>know</em>
         </h1>
-        <p className="lede">Delivery across Nigeria, returns, sizing and the answers to the questions we are asked most.</p>
+        <p className="lede">How ordering works, delivery across Nigeria, returns, sizing and straight answers to the usual questions.</p>
       </header>
 
       <div className="help__layout">
@@ -97,12 +105,31 @@ export default function Help() {
         </nav>
 
         <div className="help__body">
+          <section id="ordering" className="help-section" aria-labelledby="ordering-title">
+            <h2 id="ordering-title" className="display display--m">
+              How to order
+            </h2>
+            <p className="help-section__lead">Four steps, from the piece you like to the knock on your door.</p>
+            <ol className="help-steps help-steps--four">
+              {STEPS.map((step, index) => (
+                <li key={step.title}>
+                  <span aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
           <section id="delivery" className="help-section" aria-labelledby="delivery-title">
             <h2 id="delivery-title" className="display display--m">
               Delivery
             </h2>
             <p className="help-section__lead">
-              Cent Mira delivers to every state in Nigeria. Choose your state at checkout to see the options and the exact cost for your address.
+              Cent Mira delivers to every state in Nigeria, from Sokoto to Bayelsa. Choose your state at checkout to see the options and the exact cost
+              for your address.
               {threshold > 0 && <> Standard delivery is free on orders over <strong>{money(threshold)}</strong>.</>}
             </p>
             {shipping.error ? (
@@ -157,8 +184,12 @@ export default function Help() {
                 <div>
                   <h3>Tell us</h3>
                   <p>
-                    Email {store.support_email ? <a className="link" href={`mailto:${store.support_email}`}>{store.support_email}</a> : "us"} with your order number and the
-                    piece you would like to return or swap.
+                    {store.support_email ? (
+                      <>Email <a className="link" href={`mailto:${store.support_email}`}>{store.support_email}</a></>
+                    ) : (
+                      "Get in touch"
+                    )}{" "}
+                    with your order number and the piece you would like to return or swap.
                   </p>
                 </div>
               </li>
@@ -185,9 +216,36 @@ export default function Help() {
               Sizing
             </h2>
             <p className="help-section__lead">
-              Measure a piece you already love and compare it with the charts below. Not sure? Ask us before you order.
+              {SIZE_CHARTS_CONFIRMED
+                ? "Measure a piece you already love and compare it with the charts below. Not sure? Ask us before you order."
+                : "Every product page lists the sizes that piece comes in. The quickest way to choose is to measure a piece you already love."}
             </p>
-            <div className="help-sizes">
+            {!SIZE_CHARTS_CONFIRMED && (
+              <ol className="help-steps">
+                <li>
+                  <span aria-hidden="true">1</span>
+                  <div>
+                    <h3>Lay it flat</h3>
+                    <p>Take a tee or singlet that fits the way you like and lay it flat on a table.</p>
+                  </div>
+                </li>
+                <li>
+                  <span aria-hidden="true">2</span>
+                  <div>
+                    <h3>Measure across</h3>
+                    <p>Measure straight across the chest, from underarm to underarm, then from the shoulder seam down to the hem.</p>
+                  </div>
+                </li>
+                <li>
+                  <span aria-hidden="true">3</span>
+                  <div>
+                    <h3>Between sizes?</h3>
+                    <p>Go up a size for a looser, relaxed fit, or stay with your usual size for a closer one.</p>
+                  </div>
+                </li>
+              </ol>
+            )}
+            {SIZE_CHARTS_CONFIRMED && <div className="help-sizes">
               {SIZE_CHARTS.map((chart) => (
                 <details key={chart.key} className="pdp-acc" open={chart.key === "tops"}>
                   <summary>
@@ -199,7 +257,7 @@ export default function Help() {
                   </div>
                 </details>
               ))}
-            </div>
+            </div>}
           </section>
 
           <section id="faq" className="help-section" aria-labelledby="faq-title">
@@ -225,7 +283,11 @@ export default function Help() {
             <h2 id="contact-title" className="display display--m">
               Still <em>stuck?</em>
             </h2>
-            <p className="help-section__lead">A real person reads every message. Personalised care, on every order.</p>
+            <p className="help-section__lead">
+              {store.support_email || store.support_phone || store.instagram
+                ? "A real person reads every message. Personalised care, on every order."
+                : "Your order page shows every update, from payment to delivery. Have your order number and email ready."}
+            </p>
             <ul className="help-contact__list">
               {store.support_email && (
                 <li>

@@ -252,11 +252,13 @@ export function Pager({ page, pages, onChange }: { page: number; pages: number; 
   );
 }
 
-export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+/** `page` makes the title the page's main heading, for screens that show nothing else. */
+export function Empty({ title, children, action, page }: { title: string; children?: ReactNode; action?: ReactNode; page?: boolean }) {
+  const Heading = page ? "h1" : "h2";
   return (
     <div className="empty">
       <div className="empty__mark" aria-hidden="true" />
-      <h2 className="display display--s">{title}</h2>
+      <Heading className="display display--s">{title}</Heading>
       {children && <p>{children}</p>}
       {action}
     </div>

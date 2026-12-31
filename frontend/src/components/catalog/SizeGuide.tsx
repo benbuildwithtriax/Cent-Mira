@@ -9,6 +9,13 @@ export interface SizeChart {
   rows: (string | number)[][];
 }
 
+/**
+ * The charts below are general starting measurements, not figures supplied by Cent Mira. They stay
+ * hidden from customers until the brand confirms its own measurements: replace the rows with the
+ * real ones, then set this to true and the size guide appears on product pages and the Help page.
+ */
+export const SIZE_CHARTS_CONFIRMED = false;
+
 export const SIZE_CHARTS: SizeChart[] = [
   {
     key: "tops",

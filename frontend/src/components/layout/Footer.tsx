@@ -115,7 +115,8 @@ export function Footer() {
                 <li><Link to="/track-order">Track an order</Link></li>
                 <li><Link to="/help#delivery">Delivery</Link></li>
                 <li><Link to="/help#returns">Returns &amp; exchanges</Link></li>
-                <li><Link to="/help#sizing">Size guide</Link></li>
+                <li><Link to="/help#ordering">How to order</Link></li>
+                <li><Link to="/help#sizing">Sizing</Link></li>
                 <li><Link to="/account">Your account</Link></li>
               </ul>
             </div>

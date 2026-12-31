@@ -9,7 +9,7 @@ import { ProductCard, ProductCardSkeleton, ProductGrid } from "../components/Pro
 import { ArrowLink, ButtonLink, ErrorState, Modal, Price, Reveal, Stars } from "../components/ui";
 import { useSite } from "../context/site";
 import { useToast } from "../context/toast";
-import { useApi } from "../lib/hooks";
+import { useApi, useTitle } from "../lib/hooks";
 import { emphasise } from "../lib/text";
 import type { Category, HomeData, ProductCardData } from "../lib/types";
 
@@ -99,18 +99,26 @@ function Hero({ data }: { data: HomeData }) {
           <p className="bhero__vertical signature" aria-hidden="true">
             {SIGNATURE}
           </p>
-          {spot && (
-            <Link to={`/products/${spot.slug}`} className="bhero__spot">
-              <Img image={spot.image} alt="" ratio="1 / 1" sizes="96px" />
-              <span className="bhero__spot-text">
-                <span className="label muted">In the collection</span>
-                <span className="bhero__spot-name">{spot.name}</span>
-                <Price price={spot.price} compareAt={spot.compare_at_price} />
-              </span>
-              <Icon name="arrow" size="sm" />
-            </Link>
-          )}
         </div>
+      </div>
+      <div className="wrap bhero__bar">
+        <p className="bhero__note">
+          <Icon name="truck" size="sm" /> Delivering to every state in Nigeria
+        </p>
+        {spot && (
+          <Link to={`/products/${spot.slug}`} className="bhero__spot">
+            <Img image={spot.image} alt="" ratio="1 / 1" sizes="96px" />
+            <span className="bhero__spot-text">
+              <span className="label muted">In the collection</span>
+              <span className="bhero__spot-name">{spot.name}</span>
+              <Price price={spot.price} compareAt={spot.compare_at_price} />
+            </span>
+            <Icon name="arrow" size="sm" />
+          </Link>
+        )}
+        <a href="#collection" className="bhero__note bhero__scroll">
+          The collection <Icon name="arrow" size="sm" className="bhero__down" />
+        </a>
       </div>
     </section>
   );
@@ -166,13 +174,13 @@ function Rail({ products, loading }: { products: ProductCardData[]; loading?: bo
   );
 }
 
-function Collections({ data }: { data: HomeData }) {
+function Collections({ data, no }: { data: HomeData; no: string }) {
   if (!data.collections.length) return null;
   return (
     <section className="section edits" aria-labelledby="edits-title">
       <div className="wrap">
         <SectionHead
-          no="03"
+          no={no}
           kicker="Featured collections"
           title={
             <span id="edits-title">
@@ -262,14 +270,14 @@ const TABS = [
   { key: "featured", label: "Staff picks" },
 ] as const;
 
-function Favourites({ data }: { data: HomeData }) {
+function Favourites({ data, no }: { data: HomeData; no: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("trending");
   const products = data[tab].slice(0, 8);
   return (
     <section className="section" aria-labelledby="favourites-title">
       <div className="wrap">
         <SectionHead
-          no="04"
+          no={no}
           kicker="What everyone is wearing"
           title={
             <span id="favourites-title">
@@ -307,7 +315,7 @@ function Favourites({ data }: { data: HomeData }) {
 }
 
 /** Big type index of categories. On desktop, a photo follows the pointer across the list. */
-function CategoryIndex({ categories }: { categories: Category[] }) {
+function CategoryIndex({ categories, no }: { categories: Category[]; no: string }) {
   const [active, setActive] = useState<number | null>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const list = useRef<HTMLDivElement | null>(null);
@@ -323,7 +331,7 @@ function CategoryIndex({ categories }: { categories: Category[] }) {
     <section className="section index" aria-labelledby="index-title">
       <div className="wrap">
         <SectionHead
-          no="05"
+          no={no}
           kicker="Shop by category"
           title={
             <span id="index-title">
@@ -360,13 +368,13 @@ function CategoryIndex({ categories }: { categories: Category[] }) {
   );
 }
 
-function Reviews({ data }: { data: HomeData }) {
+function Reviews({ data, no }: { data: HomeData; no: string }) {
   if (!data.reviews.length) return null;
   return (
     <section className="section voices" aria-labelledby="voices-title">
       <div className="wrap">
         <SectionHead
-          no="07"
+          no={no}
           kicker="Verified reviews"
           title={
             <span id="voices-title">
@@ -404,7 +412,7 @@ function Reviews({ data }: { data: HomeData }) {
 
 
 /** "We are more than / what we wear": the two panels of the brand artwork, with the founder's words beside them. */
-function Manifesto({ data }: { data: HomeData }) {
+function Manifesto({ data, no }: { data: HomeData; no: string }) {
   const { story } = data;
   const [first, second = ""] = story.headline.split("*");
   return (
@@ -421,7 +429,9 @@ function Manifesto({ data }: { data: HomeData }) {
           </Reveal>
         </h2>
         <Reveal className="manifesto__copy" delay={220}>
-          <p className="signature">{story.eyebrow}</p>
+          <p className="kicker">
+            <span className="kicker__no">N°{no}</span> {story.eyebrow}
+          </p>
           <p className="manifesto__body">{story.body}</p>
           <p className="manifesto__sign">Cent Mira — {TAGLINE}</p>
           <ul className="palette" aria-label="The Cent Mira colours">
@@ -440,17 +450,17 @@ function Manifesto({ data }: { data: HomeData }) {
 }
 
 /** The collection: the founder's introduction, then the pieces themselves. */
-function Looks({ data }: { data: HomeData }) {
+function Looks({ data, no }: { data: HomeData; no: string }) {
   const seen = new Set<number>();
   const products = [...data.featured, ...data.new_arrivals].filter((item) => !seen.has(item.id) && seen.add(item.id));
   const lookbook = (["look-01-front", "look-02", "look-01-back"] as const).map(photo);
   return (
-    <section className="section looks" aria-labelledby="looks-title">
+    <section id="collection" className="section looks" aria-labelledby="looks-title">
       <div className="wrap">
         <div className="looks__head">
           <Reveal>
             <p className="kicker">
-              <span className="kicker__no">N°01</span> The collection
+              <span className="kicker__no">N°{no}</span> The collection
             </p>
             <h2 id="looks-title" className="display display--l">
               Freedom has <em>a style</em>
@@ -553,7 +563,7 @@ function Stats() {
   );
 }
 
-function Gallery() {
+function Gallery({ no }: { no: string }) {
   const [open, setOpen] = useState<number | null>(null);
   const current = open === null ? null : GALLERY[open];
   const step = (by: number) => setOpen((index) => (index === null ? index : (index + by + GALLERY.length) % GALLERY.length));
@@ -572,7 +582,7 @@ function Gallery() {
     <section className="section gallery" aria-labelledby="gallery-title">
       <div className="wrap">
         <SectionHead
-          no="02"
+          no={no}
           kicker="Our gallery"
           title={
             <span id="gallery-title">
@@ -625,12 +635,12 @@ function Gallery() {
   );
 }
 
-function Voices() {
+function Voices({ no }: { no: string }) {
   return (
     <section className="section voices2" aria-labelledby="voices2-title">
       <div className="wrap">
         <SectionHead
-          no="06"
+          no={no}
           kicker="The community"
           title={
             <span id="voices2-title">
@@ -658,7 +668,7 @@ function Voices() {
 }
 
 /** Cent Mira ships across the whole country: every state scrolls past. */
-function Nationwide({ states }: { states: string[] }) {
+function Nationwide({ states, no }: { states: string[]; no: string }) {
   const half = Math.ceil(states.length / 2);
   const rows = [states.slice(0, half), states.slice(half)];
   return (
@@ -666,7 +676,7 @@ function Nationwide({ states }: { states: string[] }) {
       <div className="wrap nation__head">
         <Reveal>
           <p className="kicker">
-            <span className="kicker__no">N°08</span> Nationwide
+            <span className="kicker__no">N°{no}</span> Nationwide
           </p>
           <h2 id="nation-title" className="display display--l">
             Style without <em>boundaries.</em>
@@ -674,8 +684,8 @@ function Nationwide({ states }: { states: string[] }) {
         </Reveal>
         <Reveal className="nation__copy" delay={120}>
           <p>
-            Cent Mira is a Nigerian brand, for everyone in Nigeria. Wherever you are in the country, the collection
-            comes to you.
+            Cent Mira is a Nigerian brand, for everyone in Nigeria. Kano or Calabar, Jos or Lagos, Enugu or Abuja: the
+            collection comes to you.
           </p>
           <ArrowLink to="/help#delivery">How delivery works</ArrowLink>
         </Reveal>
@@ -734,6 +744,7 @@ const PROMISES = [
 ];
 
 export default function Home() {
+  useTitle("Cent Mira | Contemporary Nigerian Fashion");
   const { data, loading, error, reload } = useApi<HomeData>("/home");
   const { site } = useSite();
 
@@ -748,21 +759,28 @@ export default function Home() {
 
   const total = new Set([...data.new_arrivals, ...data.featured, ...data.trending, ...data.best_sellers].map((item) => item.id)).size;
 
+  // One collection or a couple of categories is already covered by the collection section above,
+  // so those sections only appear once there is enough to browse.
+  const showCollections = data.collections.length > 1;
+  const showCategories = site.categories.length > 2;
+  let count = 0;
+  const next = () => String(++count).padStart(2, "0");
+
   return (
     <>
       <Hero data={data} />
       <Marquee />
-      <Manifesto data={data} />
-      <Looks data={data} />
-      <Stats />
-      <Gallery />
-      <Collections data={data} />
+      <Looks data={data} no={next()} />
+      <Manifesto data={data} no={next()} />
+      <Gallery no={next()} />
+      {showCollections && <Collections data={data} no={next()} />}
       <Campaign data={data} />
-      {total > 4 && <Favourites data={data} />}
-      <CategoryIndex categories={site.categories} />
-      <Voices />
-      <Reviews data={data} />
-      <Nationwide states={site.states} />
+      {total > 4 && <Favourites data={data} no={next()} />}
+      {showCategories && <CategoryIndex categories={site.categories} no={next()} />}
+      <Voices no={next()} />
+      <Stats />
+      {data.reviews.length > 0 && <Reviews data={data} no={next()} />}
+      <Nationwide states={site.states} no={next()} />
       <Closing />
 
       <section className="promises" aria-label="Why shop with Cent Mira">

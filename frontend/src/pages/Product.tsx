@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { SizeGuide, chartFor } from "../components/catalog/SizeGuide";
+import { SIZE_CHARTS_CONFIRMED, SizeGuide, chartFor } from "../components/catalog/SizeGuide";
 import { Icon } from "../components/Icon";
+import { NewsletterForm } from "../components/layout/Footer";
 import { Img } from "../components/Img";
 import { ProductGrid } from "../components/ProductCard";
 import { Button, Crumbs, ErrorState, Field, Modal, Pager, Price, Stars, Stepper, TextField } from "../components/ui";
@@ -212,7 +213,7 @@ function ReviewForm({ product, onDone }: { product: ProductDetail; onDone: () =>
         {product.my_review.status === "approved"
           ? `You rated this piece ${product.my_review.rating} out of 5. Thank you.`
           : product.my_review.status === "pending"
-            ? "Thanks — your review is waiting for approval and will appear here soon."
+            ? "Thank you. Your review is waiting for approval and will appear here soon."
             : "Your review of this piece was not published."}
       </p>
     );
@@ -223,14 +224,14 @@ function ReviewForm({ product, onDone }: { product: ProductDetail; onDone: () =>
     event.preventDefault();
     const problems: Record<string, string> = {};
     if (!rating) problems.rating = "Choose a rating from one to five stars.";
-    if (body.trim().length < 10) problems.body = "Tell us a little more — at least 10 characters.";
+    if (body.trim().length < 10) problems.body = "Tell us a little more: at least 10 characters.";
     setFields(problems);
     setError(null);
     if (Object.keys(problems).length) return;
     setSending(true);
     try {
       const result = await api.post<Review>(`/products/${product.slug}/reviews`, { rating, title: title.trim() || undefined, body: body.trim() });
-      setSent(result.message || "Thank you — your review will appear once it has been approved.");
+      setSent(result.message || "Thank you. Your review will appear once it has been approved.");
       onDone();
     } catch (err) {
       if (err instanceof ApiError) {
@@ -428,7 +429,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
   // A piece with no sizes set up yet is on show but cannot be ordered.
   const comingSoon = product.variants.length === 0;
   const saved = wishlist.has(product.id);
-  const chart = chartFor(product.size_guide);
+  const chart = SIZE_CHARTS_CONFIRMED ? chartFor(product.size_guide) : null;
 
   // Colour-specific photographs lead when their colourway is chosen.
   const images = useMemo(() => {
@@ -540,7 +541,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
               </fieldset>
             )}
 
-            <fieldset className={`pdp-opt ${prompt && !variant ? "is-prompt" : ""}`} ref={picker} aria-describedby="size-help">
+            <fieldset className={`pdp-opt ${prompt && !variant ? "is-prompt" : ""}`} ref={picker} aria-describedby="size-help" hidden={comingSoon}>
               <legend>
                 <span className="label">Size</span> <span className="pdp-opt__value">{size || "Choose one"}</span>
                 {chart && (
@@ -574,8 +575,6 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
               <p id="size-help" className="pdp-stock" role="status" aria-live="polite">
                 {prompt && !variant ? (
                   <span className="pdp-stock--warn">Please choose a size first.</span>
-                ) : comingSoon ? (
-                  <span className="muted">This piece is not open for orders yet. Save it to your wishlist, or join the Cent Mira list below for first access.</span>
                 ) : soldOut ? (
                   <span className="pdp-stock--out">This piece is sold out. Save it to your wishlist to find it again.</span>
                 ) : !variant ? (
@@ -594,7 +593,24 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
               </p>
             </fieldset>
 
-            <div className="pdp-buy" ref={buy}>
+            {comingSoon && (
+              <div className="pdp-soon">
+                <p className="pdp-soon__title">
+                  <span className="tag tag--new">Coming soon</span> Not open for orders yet
+                </p>
+                <p className="pdp-soon__text">Leave your email and you will hear first when this piece opens. No noise, just the news.</p>
+                <NewsletterForm source="product-page" />
+                <button
+                  type="button"
+                  className={`pdp-soon__wish ${saved ? "is-saved" : ""}`}
+                  aria-pressed={saved}
+                  onClick={() => void wishlist.toggle(product.id)}
+                >
+                  <Icon name="heart" size="sm" /> {saved ? "Saved to your wishlist" : "Save to your wishlist"}
+                </button>
+              </div>
+            )}
+            <div className="pdp-buy" ref={buy} hidden={comingSoon}>
               <Stepper value={quantity} max={max} onChange={setQuantity} disabled={!variant || available <= 0} />
               <Button
                 size="lg"
@@ -725,7 +741,7 @@ function Detail({ product, reload }: { product: ProductDetail; reload: () => voi
         <RecentlyViewed slug={product.slug} />
       </div>
 
-      {!soldOut && (
+      {!soldOut && !comingSoon && (
         <div className={`pdp-sticky hide-desktop ${stuck ? "is-on" : ""}`} aria-hidden={!stuck}>
           <div className="pdp-sticky__text">
             <span className="pdp-sticky__name">{product.name}</span>

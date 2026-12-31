@@ -4,9 +4,12 @@ import { AuthShell } from "../components/shopping/AuthShell";
 import { Button, Field } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useTitle } from "../lib/hooks";
+import { useSite } from "../context/site";
 
 export default function ForgotPassword() {
   useTitle("Reset your password");
+  const { site, ready } = useSite();
+  const emailOff = ready && site.email_enabled === false;
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export default function ForgotPassword() {
       {sent ? (
         <div className="auth__fields" role="status">
           <p className="alert alert--success">
-            If <strong>{email.trim()}</strong> has an account, a reset link is on its way. It can take a couple of minutes — check
+            If <strong>{email.trim()}</strong> has an account, a reset link is on its way. It can take a couple of minutes, so check
             your spam folder too.
           </p>
           <Button variant="ghost" onClick={() => setSent(false)}>
@@ -77,6 +80,11 @@ export default function ForgotPassword() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="auth__fields">
+          {emailOff && (
+            <p className="alert alert--warning" role="status">
+              Password reset emails are not switched on for this store yet, so a link cannot be sent right now.
+            </p>
+          )}
           {problem && (
             <p className="alert alert--error" role="alert">
               {problem}

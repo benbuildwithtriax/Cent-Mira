@@ -58,7 +58,7 @@ export function useDebounced<T>(value: T, delay = 250): T {
 /** Keep the browser tab title in step with the page (server-rendered tags cover crawlers). */
 export function useTitle(title: string | null | undefined) {
   useEffect(() => {
-    if (title) document.title = `${title} — Cent Mira`;
+    if (title) document.title = title.startsWith("Cent Mira") ? title : `${title} | Cent Mira`;
   }, [title]);
 }
 

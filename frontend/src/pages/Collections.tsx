@@ -19,7 +19,7 @@ export default function Collections() {
         <h1 className="display display--l">
           The <em>edits</em>
         </h1>
-        <p className="lede">Small groups of pieces that were designed to be worn together. Start with one, borrow from the rest.</p>
+        <p className="lede">Every collection carries an identity. Find the one that tells your story.</p>
       </header>
 
       {error ? (
@@ -31,7 +31,7 @@ export default function Collections() {
           ))}
         </div>
       ) : data.length === 0 ? (
-        <Empty title="No collections yet">New edits are on the cutting table. Check back soon.</Empty>
+        <Empty title="No collections yet">New collections are on the way. Check back soon.</Empty>
       ) : (
         <ol className="collections__list">
           {data.map((collection, index) => (
